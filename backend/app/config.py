@@ -5,7 +5,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 ROOT_DIR = BASE_DIR.parent
 
-STORAGE_DIR = BASE_DIR / "storage"
+STORAGE_DIR = Path(os.getenv("STORAGE_DIR", str(BASE_DIR / "storage")))
 UPLOADS_DIR = STORAGE_DIR / "uploads"
 PROCESSED_DIR = STORAGE_DIR / "processed"
 SNAPSHOTS_DIR = STORAGE_DIR / "snapshots"
@@ -22,7 +22,7 @@ PPE_MODEL_PATH = ROOT_DIR / "models" / "ppe_yolo11.pt"
 POSE_MODEL_PATH = ROOT_DIR / "models" / "yolo11n-pose.pt"
 
 # Database configuration
-DATABASE_URL = f"sqlite:///{STORAGE_DIR / 'data.db'}"
+DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{STORAGE_DIR / 'data.db'}")
 
 # Detection & Tracking constants
 HUMAN_CLASS_ID = 0  # COCO class 0 is person
@@ -67,6 +67,8 @@ ENABLE_INFERENCE_MODE = os.getenv("ENABLE_INFERENCE_MODE", "true").lower() == "t
 
 # CORS Configuration
 DEFAULT_CORS = [
+    "https://safesite-ai-psi.vercel.app",
+    "https://safesite-ai.vercel.app",
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "http://localhost:3000",

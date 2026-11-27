@@ -72,6 +72,7 @@ app.include_router(routes_ppe.router)
 app.include_router(routes_falls.router)
 app.include_router(routes_workers.router)
 
+@app.get("/health")
 @app.get("/api/health")
 def health_check():
     return {
