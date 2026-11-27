@@ -95,7 +95,8 @@ async def detect_ppe_in_image(
         raise HTTPException(status_code=400, detail="File must be an image")
 
     contents = await file.read()
-    filename = f"ppe_inspect_{uuid.uuid4().hex[:8]}_{file.filename}"
+    safe_name = Path(file.filename).name
+    filename = f"ppe_inspect_{uuid.uuid4().hex[:8]}_{safe_name}"
     temp_path = SNAPSHOTS_DIR / filename
 
     with open(temp_path, "wb") as f:

@@ -1,0 +1,13 @@
+{
+  "Human Detection": "PASS",
+  "Worker Tracking (ByteTrack)": "PASS",
+  "PPE Detection (Helmet & Vest)": "PASS",
+  "PPE Spatial Association & Violation Detection": "PASS",
+  "Fall Detection (Advisory Pose)": "PASS",
+  "Danger Zone Lifecycle Tracking": "PASS",
+  "Unified Safety Alerts": "PASS",
+  "CCTV Video Ingestion & H.264 Playback": "PASS",
+  "Webcam Live Monitoring": "PASS",
+  "CSV Safety Audit Report Export": "PASS",
+  "Autonomous Site Enforcement (Live Hardware)": "NOT TESTED"
+}

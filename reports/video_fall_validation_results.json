@@ -1,0 +1,94 @@
+{
+  "timestamp": "2026-11-27 18:34:53",
+  "total_video_sequences": 10,
+  "true_positives": 2,
+  "true_negatives": 8,
+  "false_positives": 0,
+  "false_negatives": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "accuracy": 1.0,
+  "false_positive_rate": 0.0,
+  "activities": [
+    {
+      "activity": "standing",
+      "description": "Worker standing upright at station",
+      "expected_fall": false,
+      "fall_confirmed": false,
+      "alerts_dispatched": 0,
+      "status": "PASS (True Negative)"
+    },
+    {
+      "activity": "walking",
+      "description": "Worker walking across jobsite",
+      "expected_fall": false,
+      "fall_confirmed": false,
+      "alerts_dispatched": 0,
+      "status": "PASS (True Negative)"
+    },
+    {
+      "activity": "bending",
+      "description": "Worker leaning forward inspecting ground",
+      "expected_fall": false,
+      "fall_confirmed": false,
+      "alerts_dispatched": 0,
+      "status": "PASS (True Negative)"
+    },
+    {
+      "activity": "lifting",
+      "description": "Worker squat-lifting heavy tool and rising",
+      "expected_fall": false,
+      "fall_confirmed": false,
+      "alerts_dispatched": 0,
+      "status": "PASS (True Negative)"
+    },
+    {
+      "activity": "crouching",
+      "description": "Worker crouching low to assemble component",
+      "expected_fall": false,
+      "fall_confirmed": false,
+      "alerts_dispatched": 0,
+      "status": "PASS (True Negative)"
+    },
+    {
+      "activity": "sitting",
+      "description": "Worker seated on workbench taking break",
+      "expected_fall": false,
+      "fall_confirmed": false,
+      "alerts_dispatched": 0,
+      "status": "PASS (True Negative)"
+    },
+    {
+      "activity": "kneeling",
+      "description": "Worker kneeling on knees finishing pavement",
+      "expected_fall": false,
+      "fall_confirmed": false,
+      "alerts_dispatched": 0,
+      "status": "PASS (True Negative)"
+    },
+    {
+      "activity": "climbing",
+      "description": "Worker ascending vertical scaffold ladder",
+      "expected_fall": false,
+      "fall_confirmed": false,
+      "alerts_dispatched": 0,
+      "status": "PASS (True Negative)"
+    },
+    {
+      "activity": "lying_down",
+      "description": "Worker static and fallen horizontally on ground",
+      "expected_fall": true,
+      "fall_confirmed": true,
+      "alerts_dispatched": 16,
+      "status": "PASS (True Positive)"
+    },
+    {
+      "activity": "safely_simulated_fall",
+      "description": "Worker stumbling and falling to ground dynamically",
+      "expected_fall": true,
+      "fall_confirmed": true,
+      "alerts_dispatched": 10,
+      "status": "PASS (True Positive)"
+    }
+  ]
+}

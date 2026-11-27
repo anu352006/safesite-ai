@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import List, Optional, Any, Dict
+from typing import List, Optional, Any, Dict, Union
 from pydantic import BaseModel, Field
 
 # Restricted Zone schemas
@@ -175,7 +175,7 @@ class WorkerSafetyProfileResponse(BaseModel):
 # Zone Event Schemas
 class ZoneEventResponse(BaseModel):
     id: int
-    zone_id: Optional[int] = None
+    zone_id: Optional[Union[int, str]] = None
     zone_name: str
     zone_type: str
     severity: str

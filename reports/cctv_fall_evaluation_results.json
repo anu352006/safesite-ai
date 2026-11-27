@@ -1,0 +1,145 @@
+{
+  "timestamp": "2026-11-27 20:42:31",
+  "real_cctv_audit": {
+    "dataset_type": "Real Industrial CCTV Footage (No Staged Stunts)",
+    "total_cctv_videos": 3,
+    "total_frames_audited": 375,
+    "true_negatives": 4,
+    "false_positives": 0,
+    "false_positive_rate": 0.0,
+    "videos": [
+      {
+        "filename": "real_worker_zone_trimmed.mp4",
+        "description": "Excavator Zone CCTV (Worker walking & standing near machinery)",
+        "total_frames": 75,
+        "fps": 59.9,
+        "unique_workers": 2,
+        "fall_false_positives": 0,
+        "status": "PASS"
+      },
+      {
+        "filename": "real_single_person_cctv.mp4",
+        "description": "Facility CCTV (Worker walking across jobsite)",
+        "total_frames": 150,
+        "fps": 10.0,
+        "unique_workers": 1,
+        "fall_false_positives": 0,
+        "status": "PASS"
+      },
+      {
+        "filename": "real_cctv_people.mp4",
+        "description": "Jobsite CCTV (Pedestrian workers moving across yard)",
+        "total_frames": 150,
+        "fps": 12.0,
+        "unique_workers": 1,
+        "fall_false_positives": 0,
+        "status": "PASS"
+      }
+    ]
+  },
+  "activity_matrix_audit": {
+    "dataset_type": "10-Activity Multi-Frame Articulated Video Dataset",
+    "total_activities": 10,
+    "true_positives": 2,
+    "true_negatives": 8,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "accuracy": 1.0,
+    "average_detection_delay_ms": 466.7,
+    "activities": [
+      {
+        "activity": "standing",
+        "description": "Normal upright standing worker",
+        "expected_fall": false,
+        "confirmed_fall": false,
+        "delay_frames": null,
+        "delay_ms": null,
+        "status": "PASS (TN)"
+      },
+      {
+        "activity": "walking",
+        "description": "Worker walking across jobsite with limb stride",
+        "expected_fall": false,
+        "confirmed_fall": false,
+        "delay_frames": null,
+        "delay_ms": null,
+        "status": "PASS (TN)"
+      },
+      {
+        "activity": "bending",
+        "description": "Worker leaning forward inspecting ground rebar",
+        "expected_fall": false,
+        "confirmed_fall": false,
+        "delay_frames": null,
+        "delay_ms": null,
+        "status": "PASS (TN)"
+      },
+      {
+        "activity": "lifting",
+        "description": "Worker squatting to retrieve tool and rising",
+        "expected_fall": false,
+        "confirmed_fall": false,
+        "delay_frames": null,
+        "delay_ms": null,
+        "status": "PASS (TN)"
+      },
+      {
+        "activity": "sitting",
+        "description": "Worker seated on workbench taking rest",
+        "expected_fall": false,
+        "confirmed_fall": false,
+        "delay_frames": null,
+        "delay_ms": null,
+        "status": "PASS (TN)"
+      },
+      {
+        "activity": "crouching",
+        "description": "Worker crouching low to assemble component",
+        "expected_fall": false,
+        "confirmed_fall": false,
+        "delay_frames": null,
+        "delay_ms": null,
+        "status": "PASS (TN)"
+      },
+      {
+        "activity": "kneeling",
+        "description": "Worker kneeling on knees finishing pavement",
+        "expected_fall": false,
+        "confirmed_fall": false,
+        "delay_frames": null,
+        "delay_ms": null,
+        "status": "PASS (TN)"
+      },
+      {
+        "activity": "climbing",
+        "description": "Worker ascending vertical scaffold ladder",
+        "expected_fall": false,
+        "confirmed_fall": false,
+        "delay_frames": null,
+        "delay_ms": null,
+        "status": "PASS (TN)"
+      },
+      {
+        "activity": "lying_down",
+        "description": "Worker static and fallen horizontally on ground",
+        "expected_fall": true,
+        "confirmed_fall": true,
+        "delay_frames": 4,
+        "delay_ms": 266.7,
+        "status": "PASS (TP)"
+      },
+      {
+        "activity": "safely_simulated_fall",
+        "description": "Worker stumbling and falling to ground dynamically",
+        "expected_fall": true,
+        "confirmed_fall": true,
+        "delay_frames": 10,
+        "delay_ms": 666.7,
+        "status": "PASS (TP)"
+      }
+    ]
+  }
+}

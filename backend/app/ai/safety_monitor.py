@@ -158,8 +158,19 @@ class SafetyMonitor:
                 continue
 
             # Footpoint: bottom-center of bounding box
-            foot_x = float(worker.get("foot_x", (worker["x1"] + worker["x2"]) / 2.0))
-            foot_y = float(worker.get("foot_y", worker["y2"]))
+            if "foot_x" in worker and worker["foot_x"] is not None:
+                foot_x = float(worker["foot_x"])
+            elif "x1" in worker and "x2" in worker:
+                foot_x = float(worker["x1"] + worker["x2"]) / 2.0
+            else:
+                foot_x = 0.0
+
+            if "foot_y" in worker and worker["foot_y"] is not None:
+                foot_y = float(worker["foot_y"])
+            elif "y2" in worker:
+                foot_y = float(worker["y2"])
+            else:
+                foot_y = 0.0
 
             matched_zones = self.get_all_zones_for_point((foot_x, foot_y), frame_w, frame_h)
 

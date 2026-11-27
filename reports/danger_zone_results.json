@@ -1,0 +1,40 @@
+{
+  "total_tests": 6,
+  "passed_tests": 6,
+  "pass_rate": "100.0%",
+  "cooldown_seconds": 10.0,
+  "test_cases": [
+    {
+      "test": "Single Worker Entry",
+      "pass": true,
+      "alerts": 1
+    },
+    {
+      "test": "Dwell & Duplicate Suppression",
+      "pass": true,
+      "suppressed_alerts": 0
+    },
+    {
+      "test": "Worker Exit Telemetry",
+      "pass": true,
+      "dwell_recorded": 7.5
+    },
+    {
+      "test": "Simultaneous Multi-Worker Intrusion",
+      "pass": true,
+      "alert_count": 3
+    },
+    {
+      "test": "Boundary Sub-Pixel Precision",
+      "pass": true
+    },
+    {
+      "test": "Overlapping Dual Zones",
+      "pass": true,
+      "detected_zones": [
+        "Tower Crane #2 Swing Radius",
+        "Excavation Pit Alpha"
+      ]
+    }
+  ]
+}

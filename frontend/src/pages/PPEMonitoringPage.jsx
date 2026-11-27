@@ -12,7 +12,7 @@ import {
   Camera,
   Search
 } from 'lucide-react';
-import { getPPEComplianceStats, getPPEViolations, detectPPEImage } from '../services/api';
+import { getPPEComplianceStats, getPPEViolations, detectPPEImage, getMediaUrl } from '../services/api';
 import StatCard from '../components/StatCard';
 
 export default function PPEMonitoringPage() {
@@ -165,7 +165,7 @@ export default function PPEMonitoringPage() {
             <div className="lg:col-span-7 bg-navy-950 rounded-lg p-2 border border-navy-800 flex flex-col items-center justify-center">
               <span className="text-[11px] font-mono text-slate-400 mb-2 self-start px-2">ANNOTATED DETECTION EVIDENCE</span>
               <img
-                src={inspectionResult.annotated_image_url}
+                src={getMediaUrl(inspectionResult.annotated_image_url)}
                 alt="PPE Inspection Output"
                 className="max-h-[380px] w-auto rounded object-contain border border-navy-700"
               />

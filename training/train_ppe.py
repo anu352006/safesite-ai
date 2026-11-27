@@ -59,6 +59,18 @@ def parse_args():
         help="Initial learning rate"
     )
     parser.add_argument(
+        "--patience",
+        type=int,
+        default=5,
+        help="Early stopping patience (number of epochs with no improvement)"
+    )
+    parser.add_argument(
+        "--cos-lr",
+        action="store_true",
+        default=True,
+        help="Use cosine learning rate scheduler"
+    )
+    parser.add_argument(
         "--device",
         type=str,
         default="",
@@ -110,13 +122,15 @@ def train_model(args):
     print(f"Loading base YOLO11 weights from: {model_path}...")
     model = YOLO(model_path)
 
-    # Launch training
+    # Launch training with early stopping and cosine lr scheduler
     results = model.train(
         data=str(data_path),
         epochs=args.epochs,
         batch=args.batch,
         imgsz=args.imgsz,
         lr0=args.lr0,
+        patience=args.patience,
+        cos_lr=args.cos_lr,
         device=args.device if args.device else None,
         project=args.project,
         name=args.name,
@@ -130,7 +144,27 @@ def train_model(args):
     # Extract validation metrics
     run_dir = Path(args.project) / args.name
     best_weights = run_dir / "weights" / "best.pt"
-    
+    eval_model_weights = str(best_weights) if best_weights.exists() else model_path
+    eval_model = YOLO(eval_model_weights)
+
+    print("\n" + "=" * 60)
+    print("INDEPENDENT HOLDOUT TEST EVALUATION (Camera 3 - Zero Leakage)")
+    print("=" * 60)
+    test_metrics = eval_model.val(
+        data=str(data_path),
+        split="test",
+        imgsz=args.imgsz,
+        verbose=False
+    )
+    test_p = float(test_metrics.box.mp)
+    test_r = float(test_metrics.box.mr)
+    test_m50 = float(test_metrics.box.map50)
+    test_m50_95 = float(test_metrics.box.map)
+    print(f"Holdout Test Precision: {test_p:.4f}")
+    print(f"Holdout Test Recall:    {test_r:.4f}")
+    print(f"Holdout Test mAP@50:    {test_m50:.4f}")
+    print(f"Holdout Test mAP@50-95: {test_m50_95:.4f}")
+
     print("\n" + "=" * 60)
     print("EVALUATION & METRICS SUMMARY")
     print("=" * 60)
@@ -141,6 +175,12 @@ def train_model(args):
         "batch": args.batch,
         "imgsz": args.imgsz,
         "best_weights": str(best_weights),
+        "holdout_test": {
+            "precision": round(test_p, 4),
+            "recall": round(test_r, 4),
+            "map50": round(test_m50, 4),
+            "map50_95": round(test_m50_95, 4)
+        }
     }
 
     if hasattr(results, "results_dict"):

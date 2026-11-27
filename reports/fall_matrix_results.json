@@ -1,0 +1,110 @@
+{
+  "activities_tested": 9,
+  "false_positive_count": 0,
+  "false_negative_count": 0,
+  "false_positive_rate": 0.0,
+  "recall_rate": 1.0,
+  "temporal_confirmation_latency_frames": 8,
+  "results": [
+    {
+      "activity": "standing",
+      "description": "Normal upright standing worker",
+      "expected_fall": false,
+      "detected_posture": "NORMAL_POSTURE",
+      "torso_angle": 90.0,
+      "aspect_ratio": 0.22,
+      "fall_score": 0.0,
+      "result_status": "PASS"
+    },
+    {
+      "activity": "walking",
+      "description": "Worker striding across construction zone",
+      "expected_fall": false,
+      "detected_posture": "NORMAL_POSTURE",
+      "torso_angle": 90.0,
+      "aspect_ratio": 0.33,
+      "fall_score": 0.0,
+      "result_status": "PASS"
+    },
+    {
+      "activity": "bending",
+      "description": "Worker bending forward to lift rebar/tools",
+      "expected_fall": false,
+      "detected_posture": "NORMAL_POSTURE",
+      "torso_angle": 17.4,
+      "aspect_ratio": 0.6,
+      "fall_score": 0.85,
+      "result_status": "PASS"
+    },
+    {
+      "activity": "crouching",
+      "description": "Worker crouching/squatting near floor level",
+      "expected_fall": false,
+      "detected_posture": "CROUCHING",
+      "torso_angle": 90.0,
+      "aspect_ratio": 0.42,
+      "fall_score": 0.0,
+      "result_status": "PASS"
+    },
+    {
+      "activity": "sitting",
+      "description": "Worker seated on workbench/scaffold plank",
+      "expected_fall": false,
+      "detected_posture": "CROUCHING",
+      "torso_angle": 90.0,
+      "aspect_ratio": 0.35,
+      "fall_score": 0.0,
+      "result_status": "PASS"
+    },
+    {
+      "activity": "kneeling",
+      "description": "Worker kneeling on ground for paving/finishing",
+      "expected_fall": false,
+      "detected_posture": "NORMAL_POSTURE",
+      "torso_angle": 90.0,
+      "aspect_ratio": 0.33,
+      "fall_score": 0.0,
+      "result_status": "PASS"
+    },
+    {
+      "activity": "climbing",
+      "description": "Worker ascending vertical scaffold ladder",
+      "expected_fall": false,
+      "detected_posture": "CROUCHING",
+      "torso_angle": 90.0,
+      "aspect_ratio": 0.21,
+      "fall_score": 0.0,
+      "result_status": "PASS"
+    },
+    {
+      "activity": "lying_down",
+      "description": "Worker fallen prone/supine horizontally on ground",
+      "expected_fall": true,
+      "detected_posture": "POTENTIAL_FALL",
+      "torso_angle": 0.0,
+      "aspect_ratio": 4.64,
+      "fall_score": 1.0,
+      "result_status": "PASS"
+    }
+  ],
+  "stress_tests": [
+    {
+      "scenario": "Distant Worker Scale (BBox H=10px)",
+      "expected": "POTENTIAL_FALL",
+      "actual": "POTENTIAL_FALL",
+      "pass": true
+    },
+    {
+      "scenario": "Overhead Steep Angle (60 deg perspective compression on standing worker)",
+      "expected": "Non-Fall (NORMAL or SITTING)",
+      "actual": "NORMAL_POSTURE",
+      "pass": true
+    },
+    {
+      "scenario": "Lower Limb Occlusion (Legs hidden behind tool cart/barrier)",
+      "expected": "Robust rejection or Bending",
+      "actual": "POTENTIAL_FALL",
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+[
+  {
+    "stride": 1,
+    "total_frames": 75,
+    "elapsed_seconds": 83.55,
+    "fps": 0.9,
+    "latency_ms": 1114.0,
+    "peak_ram_mb": 314.3,
+    "alerts_logged": 5
+  },
+  {
+    "stride": 2,
+    "total_frames": 75,
+    "elapsed_seconds": 47.59,
+    "fps": 1.58,
+    "latency_ms": 634.5,
+    "peak_ram_mb": 291.9,
+    "alerts_logged": 3
+  },
+  {
+    "stride": 3,
+    "total_frames": 75,
+    "elapsed_seconds": 36.02,
+    "fps": 2.08,
+    "latency_ms": 480.2,
+    "peak_ram_mb": 292.1,
+    "alerts_logged": 3
+  }
+]

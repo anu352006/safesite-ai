@@ -46,18 +46,18 @@ class PPEDetector:
     def detect_raw_ppe(
         self,
         image: np.ndarray,
-        conf_threshold: Optional[float] = None
+        conf_threshold: Optional[float] = None,
+        imgsz: Optional[int] = None
     ) -> List[Dict[str, Any]]:
         """
         Runs YOLO11 PPE inference to extract raw bounding boxes for
         helmet, no-helmet, vest, no-vest, and person.
         """
         conf = conf_threshold if conf_threshold is not None else self.conf_threshold
-        results = self.model.predict(
-            source=image,
-            conf=conf,
-            verbose=False
-        )
+        predict_kwargs = {"source": image, "conf": conf, "verbose": False}
+        if imgsz is not None:
+            predict_kwargs["imgsz"] = imgsz
+        results = self.model.predict(**predict_kwargs)
 
         detections = []
         if results and len(results) > 0:
@@ -86,14 +86,15 @@ class PPEDetector:
         self,
         frame: np.ndarray,
         tracked_workers: List[Dict[str, Any]],
-        conf_threshold: Optional[float] = None
+        conf_threshold: Optional[float] = None,
+        imgsz: Optional[int] = None
     ) -> Tuple[np.ndarray, Dict[str, Any]]:
         """
         Detects PPE elements, associates them with tracked workers,
         and annotates the frame with individual PPE badges.
         Returns: (annotated_frame, ppe_summary)
         """
-        raw_ppe = self.detect_raw_ppe(frame, conf_threshold=conf_threshold)
+        raw_ppe = self.detect_raw_ppe(frame, conf_threshold=conf_threshold, imgsz=imgsz)
         associated_workers = self.associator.associate_frame(
             tracked_workers=tracked_workers,
             ppe_detections=raw_ppe,

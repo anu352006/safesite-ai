@@ -1,7 +1,7 @@
 # SafeSite AI - Construction PPE Dataset Configuration
 # Standard Ultralytics YOLOv11 Format
 
-path: ./data  # dataset root dir (relative to this config or absolute)
+path: d:/Srinidhi/clg prjs/construction-monitoring/training/data
 train: images/train  # train images (relative to 'path')
 val: images/val      # val images (relative to 'path')
 test: images/test    # test images (optional, relative to 'path')

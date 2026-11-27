@@ -59,9 +59,10 @@ async def detect_image_file(
         conf_threshold=confidence
     )
 
-    # Save annotated image
+    # Save annotated image safely
     img_id = str(uuid.uuid4())[:8]
-    annotated_filename = f"annotated_{img_id}_{file.filename}"
+    safe_name = Path(file.filename).name
+    annotated_filename = f"annotated_{img_id}_{safe_name}"
     save_path = SNAPSHOTS_DIR / annotated_filename
     cv2.imwrite(str(save_path), annotated_img)
 

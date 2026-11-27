@@ -92,7 +92,7 @@ class PoseAnalyzer:
         l_sh = get_kp(LEFT_SHOULDER)
         r_sh = get_kp(RIGHT_SHOULDER)
         l_hip = get_kp(LEFT_HIP)
-        r_rh = get_kp(RIGHT_HIP)
+        r_hip = get_kp(RIGHT_HIP)
         l_knee = get_kp(LEFT_KNEE)
         r_knee = get_kp(RIGHT_KNEE)
         l_ank = get_kp(LEFT_ANKLE)
@@ -109,12 +109,12 @@ class PoseAnalyzer:
             shoulder_mid = None
 
         # 2. Hip Midpoint
-        if l_hip and r_rh:
-            hip_mid = ((l_hip[0] + r_rh[0]) / 2.0, (l_hip[1] + r_rh[1]) / 2.0)
+        if l_hip and r_hip:
+            hip_mid = ((l_hip[0] + r_hip[0]) / 2.0, (l_hip[1] + r_hip[1]) / 2.0)
         elif l_hip:
             hip_mid = l_hip
-        elif r_rh:
-            hip_mid = r_rh
+        elif r_hip:
+            hip_mid = r_hip
         else:
             hip_mid = None
 
@@ -182,7 +182,10 @@ class PoseAnalyzer:
                 fall_score += 0.50
 
         # Check aspect ratio
-        if aspect_ratio >= self.aspect_ratio_fall_threshold:
+        if aspect_ratio >= 1.20:
+            is_potential_fall = True
+            fall_score += 0.55
+        elif aspect_ratio >= self.aspect_ratio_fall_threshold:
             is_potential_fall = True
             fall_score += 0.35
 

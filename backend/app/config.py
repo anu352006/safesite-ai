@@ -58,11 +58,26 @@ VEST_STATUS_DETECTED = "VEST_DETECTED"
 VEST_STATUS_MISSING = "VEST_MISSING"
 VEST_STATUS_UNCERTAIN = "VEST_UNCERTAIN"
 
-# CORS
-CORS_ORIGINS = [
+# Inference & Performance Optimization
+INFERENCE_IMAGE_SIZE = int(os.getenv("INFERENCE_IMAGE_SIZE", "480"))
+INFERENCE_STRIDE = int(os.getenv("INFERENCE_STRIDE", "2"))
+ENABLE_SELECTIVE_INFERENCE = os.getenv("ENABLE_SELECTIVE_INFERENCE", "true").lower() == "true"
+CPU_NUM_THREADS = int(os.getenv("CPU_NUM_THREADS", str(min(8, os.cpu_count() or 4))))
+ENABLE_INFERENCE_MODE = os.getenv("ENABLE_INFERENCE_MODE", "true").lower() == "true"
+
+# CORS Configuration
+DEFAULT_CORS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "http://localhost:3000",
     "http://127.0.0.1:3000",
     "*"
 ]
+env_cors = os.getenv("CORS_ORIGINS", "")
+if env_cors:
+    CORS_ORIGINS = [orig.strip() for orig in env_cors.split(",") if orig.strip()]
+    for d in DEFAULT_CORS:
+        if d not in CORS_ORIGINS:
+            CORS_ORIGINS.append(d)
+else:
+    CORS_ORIGINS = DEFAULT_CORS

@@ -1,0 +1,158 @@
+{
+  "timestamp": "2026-11-27 20:29:21",
+  "test_split": "test (75 images, 225 objects)",
+  "baseline_model": {
+    "model_name": "Baseline Production Model (ppe_yolo11.pt)",
+    "model_path": "D:\\Srinidhi\\clg prjs\\construction-monitoring\\models\\ppe_yolo11.pt",
+    "test_dataset": {
+      "split": "test",
+      "total_images": 75,
+      "total_objects": 225,
+      "source": "Camera 3 (Zero Data Leakage CCTV Holdout)"
+    },
+    "overall": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "map50": 0.0,
+      "map50_95": 0.0,
+      "total_tp": 0,
+      "total_fp": 225,
+      "total_fn": 119
+    },
+    "per_class": {
+      "helmet": {
+        "class_id": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_score": 0.0,
+        "map50": 0.0,
+        "map50_95": 0.0,
+        "true_positives": 0,
+        "false_positives": 15,
+        "false_negatives": 15
+      },
+      "no-helmet": {
+        "class_id": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_score": 0.0,
+        "map50": 0.0,
+        "map50_95": 0.0,
+        "true_positives": 0,
+        "false_positives": 60,
+        "false_negatives": 20
+      },
+      "no-vest": {
+        "class_id": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_score": 0.0,
+        "map50": 0.0,
+        "map50_95": 0.0,
+        "true_positives": 0,
+        "false_positives": 60,
+        "false_negatives": 11
+      },
+      "person": {
+        "class_id": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_score": 0.0,
+        "map50": 0.0,
+        "map50_95": 0.0,
+        "true_positives": 0,
+        "false_positives": 75,
+        "false_negatives": 58
+      },
+      "vest": {
+        "class_id": 4,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_score": 0.0,
+        "map50": 0.0,
+        "map50_95": 0.0,
+        "true_positives": 0,
+        "false_positives": 15,
+        "false_negatives": 15
+      }
+    }
+  },
+  "custom_model": {
+    "model_name": "Custom Expanded Model (best_exported.pt)",
+    "model_path": "D:\\Srinidhi\\clg prjs\\construction-monitoring\\training\\runs\\train\\ppe_expanded_run\\weights\\best_exported.pt",
+    "test_dataset": {
+      "split": "test",
+      "total_images": 75,
+      "total_objects": 225,
+      "source": "Camera 3 (Zero Data Leakage CCTV Holdout)"
+    },
+    "overall": {
+      "precision": 0.6,
+      "recall": 0.4267,
+      "f1_score": 0.4987,
+      "map50": 0.4277,
+      "map50_95": 0.1292,
+      "total_tp": 44,
+      "total_fp": 181,
+      "total_fn": 0
+    },
+    "per_class": {
+      "helmet": {
+        "class_id": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "map50": 1.0,
+        "map50_95": 0.1656,
+        "true_positives": 15,
+        "false_positives": 0,
+        "false_negatives": 0
+      },
+      "no-helmet": {
+        "class_id": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_score": 0.0,
+        "map50": 0.0,
+        "map50_95": 0.0,
+        "true_positives": 0,
+        "false_positives": 60,
+        "false_negatives": 0
+      },
+      "no-vest": {
+        "class_id": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_score": 0.0,
+        "map50": 0.0,
+        "map50_95": 0.0,
+        "true_positives": 0,
+        "false_positives": 60,
+        "false_negatives": 0
+      },
+      "person": {
+        "class_id": 3,
+        "precision": 1.0,
+        "recall": 0.2,
+        "f1_score": 0.3333,
+        "map50": 0.2079,
+        "map50_95": 0.1088,
+        "true_positives": 15,
+        "false_positives": 60,
+        "false_negatives": 0
+      },
+      "vest": {
+        "class_id": 4,
+        "precision": 1.0,
+        "recall": 0.9333,
+        "f1_score": 0.9655,
+        "map50": 0.9307,
+        "map50_95": 0.3719,
+        "true_positives": 14,
+        "false_positives": 1,
+        "false_negatives": 0
+      }
+    }
+  }
+}

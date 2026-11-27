@@ -7,6 +7,7 @@ slips, and ground-level inactivity while rejecting normal crouching/bending acti
 import cv2
 import numpy as np
 import time
+import math
 from typing import List, Dict, Any, Tuple, Optional
 from datetime import datetime
 from pathlib import Path
@@ -71,7 +72,8 @@ class FallDetector:
         self,
         frame: np.ndarray,
         tracked_workers: Optional[List[Dict[str, Any]]] = None,
-        conf_threshold: Optional[float] = None
+        conf_threshold: Optional[float] = None,
+        imgsz: Optional[int] = None
     ) -> Tuple[np.ndarray, Dict[str, Any]]:
         """
         Runs pose estimation, analyzes posture, matches with ByteTrack worker IDs,
@@ -79,11 +81,10 @@ class FallDetector:
         Returns: (annotated_frame, fall_summary)
         """
         conf = conf_threshold if conf_threshold is not None else self.conf_threshold
-        results = self.model.predict(
-            source=frame,
-            conf=conf,
-            verbose=False
-        )
+        predict_kwargs = {"source": frame, "conf": conf, "verbose": False}
+        if imgsz is not None:
+            predict_kwargs["imgsz"] = imgsz
+        results = self.model.predict(**predict_kwargs)
 
         annotated_frame = frame.copy()
         h_frame, w_frame = frame.shape[:2]

@@ -1,0 +1,35 @@
+{
+  "timestamp": "2026-11-27 18:36:55",
+  "video_tested": "real_worker_zone_trimmed.mp4",
+  "video_resolution": "1920x1080",
+  "total_frames": 75,
+  "elapsed_seconds": 54.46,
+  "fps_throughput": 1.38,
+  "latency_ms_per_frame": 726.2,
+  "hardware": {
+    "device": "Intel Core i5 CPU (Host Execution)",
+    "cpu_threads": 8,
+    "system_ram_gb": 7.73,
+    "cuda_enabled": false,
+    "peak_rss_ram_mb": 297.5,
+    "ram_delta_mb": 148.9,
+    "cpu_percent": 93.8
+  },
+  "database_records": {
+    "status": "completed",
+    "detection_events": 42,
+    "tracked_workers": 1,
+    "ppe_detections": 6,
+    "ppe_violations": 0,
+    "fall_incidents": 0,
+    "zone_events": 40,
+    "safety_alerts": 3,
+    "worker_profiles": 3
+  },
+  "output_video": {
+    "path": "D:\\Srinidhi\\clg prjs\\construction-monitoring\\backend\\storage\\processed\\processed_dc043dd4-0748-4a65-a82a-6717d0720588.mp4",
+    "exists": true,
+    "size_mb": 1.57
+  },
+  "benchmark_passed": true
+}

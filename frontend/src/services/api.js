@@ -1,9 +1,37 @@
 import axios from 'axios';
 
+// Get API base URL from Vite environment variable or default to relative '/api'
+const rawApiUrl = import.meta.env.VITE_API_BASE_URL || '/api';
+const baseURL = rawApiUrl.endsWith('/') ? rawApiUrl.slice(0, -1) : rawApiUrl;
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL,
   timeout: 60000,
 });
+
+// Helper to determine the backend origin host (without trailing /api)
+export const getBackendHost = () => {
+  if (import.meta.env.VITE_API_BASE_URL) {
+    return import.meta.env.VITE_API_BASE_URL.replace(/\/api\/?$/, '').replace(/\/$/, '');
+  }
+  return '';
+};
+
+// Helper to resolve static media URLs (processed videos, evidence snapshots) in both local and cloud deployments
+export const getMediaUrl = (relativePath) => {
+  if (!relativePath) return '';
+  if (relativePath.startsWith('http://') || relativePath.startsWith('https://') || relativePath.startsWith('data:')) {
+    return relativePath;
+  }
+  const host = getBackendHost();
+  const cleanPath = relativePath.startsWith('/') ? relativePath : `/${relativePath}`;
+  return `${host}${cleanPath}`;
+};
+
+export const getVideoDownloadUrl = (videoId) => {
+  const host = getBackendHost();
+  return `${host}/api/videos/${videoId}/download`;
+};
 
 export const getDashboardStats = async () => {
   const res = await api.get('/stats/dashboard');
@@ -173,6 +201,9 @@ export const getReportSummary = async () => {
   return res.data;
 };
 
-export const getCsvExportUrl = () => '/api/reports/export/csv';
+export const getCsvExportUrl = () => {
+  const host = getBackendHost();
+  return `${host}/api/reports/export/csv`;
+};
 
 export default api;

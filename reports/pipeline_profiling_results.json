@@ -1,0 +1,17 @@
+{
+  "num_frames_sampled": 20,
+  "detector_latency_ms": 182.09,
+  "ppe_detector_latency_ms": 261.72,
+  "pose_estimator_latency_ms": 171.53,
+  "ppe_association_latency_ms": 0.0601,
+  "pose_analyzer_latency_ms": 0.0932,
+  "danger_zone_latency_ms": 0.1168,
+  "total_ai_latency_ms": 615.61,
+  "theoretical_fps": 1.62,
+  "primary_bottleneck": "PPE Detector",
+  "model_load_times_s": {
+    "detector": 0.56,
+    "ppe_detector": 0.34,
+    "pose_estimator": 0.44
+  }
+}

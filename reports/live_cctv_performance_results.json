@@ -1,0 +1,48 @@
+{
+  "timestamp": "2026-11-27 20:45:07",
+  "strides": [
+    {
+      "stride": 1,
+      "frames_audited": 75,
+      "end_to_end_fps": 1.9,
+      "human_detection_latency_ms": 113.5,
+      "tracking_latency_ms": 174.6,
+      "ppe_inference_latency_ms": 208.1,
+      "pose_inference_latency_ms": 151.9,
+      "peak_ram_mb": 163.8,
+      "cpu_utilization_percent": 100.0,
+      "alert_generation_delay_ms": 5717.5,
+      "zone_events_logged": 43,
+      "zone_events_preserved": true
+    },
+    {
+      "stride": 2,
+      "frames_audited": 75,
+      "end_to_end_fps": 4.36,
+      "human_detection_latency_ms": 78.8,
+      "tracking_latency_ms": 121.2,
+      "ppe_inference_latency_ms": 196.4,
+      "pose_inference_latency_ms": 126.2,
+      "peak_ram_mb": 182.7,
+      "cpu_utilization_percent": 96.7,
+      "alert_generation_delay_ms": 900.2,
+      "zone_events_logged": 41,
+      "zone_events_preserved": true
+    },
+    {
+      "stride": 3,
+      "frames_audited": 75,
+      "end_to_end_fps": 7.89,
+      "human_detection_latency_ms": 64.2,
+      "tracking_latency_ms": 98.7,
+      "ppe_inference_latency_ms": 168.8,
+      "pose_inference_latency_ms": 103.4,
+      "peak_ram_mb": 182.6,
+      "cpu_utilization_percent": 100.0,
+      "alert_generation_delay_ms": 688.4,
+      "zone_events_logged": 40,
+      "zone_events_preserved": true
+    }
+  ],
+  "zone_events_preservation_verified": true
+}

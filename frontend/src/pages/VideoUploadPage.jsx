@@ -19,7 +19,9 @@ import {
   getVideos, 
   getVideo, 
   deleteVideo, 
-  detectImage 
+  detectImage,
+  getMediaUrl,
+  getVideoDownloadUrl
 } from '../services/api';
 
 export default function VideoUploadPage() {
@@ -347,7 +349,7 @@ export default function VideoUploadPage() {
                 <video
                   controls
                   className="w-full h-full object-contain"
-                  src={activeVideoRecord.processed_filepath}
+                  src={getMediaUrl(activeVideoRecord.processed_filepath)}
                 >
                   Your browser does not support HTML5 video tag.
                 </video>
@@ -472,7 +474,7 @@ export default function VideoUploadPage() {
                               <Play className="w-3.5 h-3.5" />
                             </button>
                             <a
-                              href={`/api/videos/${vid.id}/download`}
+                              href={getVideoDownloadUrl(vid.id)}
                               download
                               className="p-1 rounded bg-navy-800 hover:bg-navy-700 text-emerald-400"
                               title="Download Video"

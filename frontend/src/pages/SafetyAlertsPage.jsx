@@ -12,7 +12,7 @@ import {
   X,
   FileCheck
 } from 'lucide-react';
-import { getAlerts, getAlertsSummary, acknowledgeAlert, resolveAlert, deleteAlert } from '../services/api';
+import { getAlerts, getAlertsSummary, acknowledgeAlert, resolveAlert, deleteAlert, getMediaUrl } from '../services/api';
 
 export default function SafetyAlertsPage() {
   const [alerts, setAlerts] = useState([]);
@@ -362,7 +362,7 @@ export default function SafetyAlertsPage() {
             </div>
             <div className="rounded-lg overflow-hidden border border-navy-800 bg-navy-950 flex justify-center">
               <img
-                src={`/${selectedSnapshot.replace(/\\/g, '/')}`}
+                src={getMediaUrl(selectedSnapshot)}
                 alt="Evidence"
                 className="max-h-[600px] w-auto object-contain"
                 onError={(e) => { e.target.src = selectedSnapshot; }}

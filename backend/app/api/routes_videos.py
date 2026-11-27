@@ -14,15 +14,28 @@ from app.models import VideoRecord, RestrictedZone
 from app.schemas import VideoRecordResponse
 from app.ai.video_processor import VideoProcessor
 from app.api.routes_detection import get_detector
+from app.api.routes_ppe import get_ppe_detector
+from app.ai.fall_detector import FallDetector
 
 router = APIRouter(prefix="/api/videos", tags=["Video Processing"])
 
 video_processor_instance: Optional[VideoProcessor] = None
+shared_fall_detector_instance: Optional[FallDetector] = None
+
+def get_fall_detector() -> FallDetector:
+    global shared_fall_detector_instance
+    if shared_fall_detector_instance is None:
+        shared_fall_detector_instance = FallDetector()
+    return shared_fall_detector_instance
 
 def get_video_processor() -> VideoProcessor:
     global video_processor_instance
     if video_processor_instance is None:
-        video_processor_instance = VideoProcessor(detector=get_detector())
+        video_processor_instance = VideoProcessor(
+            detector=get_detector(),
+            ppe_detector=get_ppe_detector(),
+            fall_detector=get_fall_detector()
+        )
     return video_processor_instance
 
 @router.post("/upload", response_model=VideoRecordResponse)
@@ -41,15 +54,30 @@ async def upload_video(
         )
 
     video_id = str(uuid.uuid4())
-    stored_filename = f"{video_id}_{file.filename}"
+    safe_basename = Path(file.filename).name
+    stored_filename = f"{video_id}_{safe_basename}"
     file_path = UPLOADS_DIR / stored_filename
 
-    # Save uploaded file in chunks
+    # Max upload limit (default 500 MB)
+    max_size_bytes = int(os.getenv("MAX_UPLOAD_SIZE_MB", "500")) * 1024 * 1024
+
+    # Save uploaded file in chunks with size limit enforcement
     file_size = 0
     with open(file_path, "wb") as buffer:
         while content := await file.read(1024 * 1024):  # 1MB chunks
-            buffer.write(content)
             file_size += len(content)
+            if file_size > max_size_bytes:
+                buffer.close()
+                if file_path.exists():
+                    try:
+                        os.remove(file_path)
+                    except Exception:
+                        pass
+                raise HTTPException(
+                    status_code=413,
+                    detail=f"Uploaded file exceeds maximum allowed size ({max_size_bytes // (1024 * 1024)} MB)."
+                )
+            buffer.write(content)
 
     # Fetch active restricted zones
     zones = db.query(RestrictedZone).filter(RestrictedZone.is_active == True).all()
