@@ -22,3 +22,6 @@ $RECYCLE.BIN/
 
 # Temporary outputs
 backend/storage/processed/temp_*
+backend/storage/processed/processed_audit_*
+backend/storage/data.db
+training/runs/

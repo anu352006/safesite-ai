@@ -6,12 +6,12 @@ import {
   Activity, 
   Video, 
   UploadCloud, 
-  FileText,
   AlertTriangle,
   CheckCircle,
-  ExternalLink,
-  Clock,
-  Eye
+  HardHat,
+  LifeBuoy,
+  ShieldCheck,
+  ArrowRight
 } from 'lucide-react';
 import { 
   AreaChart, 
@@ -50,7 +50,7 @@ export default function DashboardPage({ setActivePage }) {
 
   useEffect(() => {
     loadData();
-    const interval = setInterval(loadData, 5000); // Polling every 5 seconds for live dashboard updates
+    const interval = setInterval(loadData, 5000);
     return () => clearInterval(interval);
   }, []);
 
@@ -68,7 +68,7 @@ export default function DashboardPage({ setActivePage }) {
       <div className="flex items-center justify-center h-96">
         <div className="text-center space-y-3">
           <div className="w-10 h-10 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
-          <p className="text-sm font-mono text-slate-400">Loading Construction Site Monitoring Data...</p>
+          <p className="text-sm font-mono text-slate-400">Loading SafeSite AI Monitoring Data...</p>
         </div>
       </div>
     );
@@ -103,80 +103,108 @@ export default function DashboardPage({ setActivePage }) {
 
   return (
     <div className="space-y-6">
-      {/* 4 KPI Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* 6 Core KPI Stat Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5">
         <StatCard
-          title="Total People Detected"
+          title="Total Workers"
           value={stats?.total_people_detected ?? 0}
           icon={Users}
           color="cyan"
-          subtext="Unique human IDs (Footage & Still Images)"
+          subtitle="Unique tracking IDs"
         />
         <StatCard
-          title="Current Active People"
+          title="Active Live Workers"
           value={stats?.current_active_people ?? 0}
           icon={UserCheck}
           color="emerald"
-          subtext="Active in live CCTV frame"
+          subtitle="Currently on CCTV"
         />
         <StatCard
-          title="Total Detection Events"
-          value={stats?.total_detection_events ?? 0}
-          icon={Activity}
+          title="PPE Compliance"
+          value={`${stats?.ppe_compliance_rate ?? 100}%`}
+          icon={ShieldCheck}
+          color="emerald"
+          subtitle="Helmet & vest rate"
+        />
+        <StatCard
+          title="PPE Violations"
+          value={stats?.total_ppe_violations ?? 0}
+          icon={HardHat}
           color="amber"
-          subtext="Logged frame detections"
+          subtitle="Missing safety gear"
         />
         <StatCard
-          title="Restricted Violations"
+          title="Fall Incidents"
+          value={stats?.total_fall_incidents ?? 0}
+          icon={LifeBuoy}
+          color="purple"
+          subtitle="Pose fall detections"
+        />
+        <StatCard
+          title="Zone Intrusions"
           value={stats?.total_restricted_violations ?? 0}
           icon={ShieldAlert}
           color="rose"
-          subtext="Unauthorized zone entries"
+          subtitle="Danger zone breaches"
         />
       </div>
 
       {/* Quick Action Navigation Bar */}
-      <div className="p-4 rounded-xl bg-navy-900 border border-navy-800 flex flex-wrap items-center justify-between gap-3">
+      <div className="p-4 rounded-xl bg-navy-900 border border-navy-800 flex flex-wrap items-center justify-between gap-3 shadow-md">
         <div className="flex items-center space-x-3">
           <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></div>
           <span className="text-xs font-mono font-medium text-slate-300">
-            System Status: YOLOv11 Engine Active & Tracking Personnel with ByteTrack
+            Engine: YOLOv11 Multi-Task (Human Detection + PPE Classification + Pose Fall Analysis)
           </span>
         </div>
 
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => setActivePage('ppe')}
+            className="px-3 py-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs font-mono font-bold flex items-center space-x-1.5 transition"
+          >
+            <HardHat className="w-3.5 h-3.5" />
+            <span>PPE Inspection</span>
+          </button>
+          <button
+            onClick={() => setActivePage('falls')}
+            className="px-3 py-1.5 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 border border-purple-500/30 text-xs font-mono font-bold flex items-center space-x-1.5 transition"
+          >
+            <LifeBuoy className="w-3.5 h-3.5" />
+            <span>Fall Monitor</span>
+          </button>
           <button
             onClick={() => setActivePage('live')}
-            className="px-3.5 py-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs font-mono font-bold flex items-center space-x-1.5 transition"
+            className="px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-slate-200 border border-navy-700 text-xs font-mono flex items-center space-x-1.5 transition"
           >
             <Video className="w-3.5 h-3.5" />
-            <span>Launch Live Stream</span>
+            <span>Live Stream</span>
           </button>
           <button
             onClick={() => setActivePage('upload')}
-            className="px-3.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-slate-200 border border-navy-700 text-xs font-mono flex items-center space-x-1.5 transition"
+            className="px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-slate-200 border border-navy-700 text-xs font-mono flex items-center space-x-1.5 transition"
           >
             <UploadCloud className="w-3.5 h-3.5" />
-            <span>Upload CCTV Footage</span>
+            <span>Upload CCTV</span>
           </button>
         </div>
       </div>
 
-      {/* Main Grid: Detection Activity Chart & Latest Alerts */}
+      {/* Main Grid: Activity Chart & Latest Unified Alerts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Detection Activity Chart (2 Cols) */}
-        <div className="lg:col-span-2 p-5 rounded-xl bg-navy-900 border border-navy-800 flex flex-col justify-between">
+        <div className="lg:col-span-2 p-5 rounded-xl bg-navy-900 border border-navy-800 flex flex-col justify-between shadow-lg">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-sm font-bold text-white font-mono uppercase tracking-wider">
-                Real-Time Detection Activity
+                Detection Activity & Safety Dynamics
               </h2>
-              <p className="text-xs text-slate-400">Temporal worker presence & safety zone violations</p>
+              <p className="text-xs text-slate-400">Worker presence vs safety violations across timestamps</p>
             </div>
             <div className="flex items-center space-x-4 text-xs font-mono">
               <span className="flex items-center space-x-1 text-cyan-400">
                 <span className="w-2 h-2 rounded-full bg-cyan-400"></span>
-                <span>Humans</span>
+                <span>Workers</span>
               </span>
               <span className="flex items-center space-x-1 text-rose-400">
                 <span className="w-2 h-2 rounded-full bg-rose-400"></span>
@@ -227,7 +255,7 @@ export default function DashboardPage({ setActivePage }) {
                   strokeWidth={2} 
                   fillOpacity={1} 
                   fill="url(#cyanGradient)" 
-                  name="People"
+                  name="Workers"
                 />
                 <Area 
                   type="monotone" 
@@ -243,21 +271,21 @@ export default function DashboardPage({ setActivePage }) {
           </div>
         </div>
 
-        {/* Recent Alerts Feed (1 Col) */}
-        <div className="p-5 rounded-xl bg-navy-900 border border-navy-800 flex flex-col justify-between">
+        {/* Unified Safety Alert Feed (1 Col) */}
+        <div className="p-5 rounded-xl bg-navy-900 border border-navy-800 flex flex-col justify-between shadow-lg">
           <div className="flex items-center justify-between mb-3">
             <div>
               <h2 className="text-sm font-bold text-white font-mono uppercase tracking-wider flex items-center space-x-2">
                 <AlertTriangle className="w-4 h-4 text-rose-400" />
-                <span>Safety Alerts</span>
+                <span>Unified Safety Alerts</span>
               </h2>
-              <p className="text-xs text-slate-400">Active zone intrusions</p>
+              <p className="text-xs text-slate-400">Critical incidents requiring action</p>
             </div>
             <button
               onClick={() => setActivePage('alerts')}
               className="text-xs text-cyan-400 hover:underline font-mono"
             >
-              View All
+              Alert Center &rarr;
             </button>
           </div>
 
@@ -269,7 +297,11 @@ export default function DashboardPage({ setActivePage }) {
                   className="p-3 rounded-lg bg-navy-950/80 border border-navy-800 hover:border-rose-500/40 transition space-y-1.5"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400 border border-rose-500/30 font-bold">
+                    <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded font-bold ${
+                      alert.severity === 'CRITICAL' ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30' :
+                      alert.severity === 'DANGER' ? 'bg-orange-500/20 text-orange-400 border border-orange-500/30' :
+                      'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                    }`}>
                       {alert.severity}
                     </span>
                     <span className="text-[11px] font-mono text-slate-500">
@@ -277,12 +309,12 @@ export default function DashboardPage({ setActivePage }) {
                     </span>
                   </div>
 
-                  <p className="text-xs font-semibold text-slate-200">
-                    {alert.zone_name}
+                  <p className="text-xs font-semibold text-slate-200 line-clamp-1">
+                    {alert.description || alert.zone_name}
                   </p>
 
                   <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono">
-                    <span>Track ID: {alert.track_id ? `#${alert.track_id}` : 'Unassigned'}</span>
+                    <span>{alert.track_id ? `Worker #${alert.track_id}` : 'Unassigned'}</span>
                     {!alert.is_acknowledged ? (
                       <button
                         onClick={() => handleAcknowledge(alert.id)}
@@ -293,7 +325,7 @@ export default function DashboardPage({ setActivePage }) {
                     ) : (
                       <span className="text-emerald-400 flex items-center space-x-1">
                         <CheckCircle className="w-3 h-3" />
-                        <span>Resolved</span>
+                        <span>{alert.resolution_status}</span>
                       </span>
                     )}
                   </div>
@@ -301,78 +333,58 @@ export default function DashboardPage({ setActivePage }) {
               ))
             ) : (
               <div className="py-12 text-center text-slate-500 font-mono text-xs">
-                No active safety intrusions recorded. Site is secure.
+                No active safety alerts. Site status is secure.
               </div>
             )}
           </div>
         </div>
       </div>
 
-      {/* Recent Activity Log Table */}
-      <div className="p-5 rounded-xl bg-navy-900 border border-navy-800">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h2 className="text-sm font-bold text-white font-mono uppercase tracking-wider">
-              Recent Detection Events Log
-            </h2>
-            <p className="text-xs text-slate-400">Actual telemetry recorded by YOLOv11 & ByteTrack</p>
+      {/* Worker Safety Profile Risk Registry */}
+      {stats?.active_risk_profiles?.length > 0 && (
+        <div className="p-5 rounded-xl bg-navy-900 border border-navy-800 shadow-lg">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-sm font-bold text-white font-mono uppercase tracking-wider">
+                Worker Safety Profile & Risk Registry
+              </h2>
+              <p className="text-xs text-slate-400">ByteTrack worker compliance scores and dynamic risk classifications</p>
+            </div>
+            <button
+              onClick={() => setActivePage('analytics')}
+              className="text-xs text-cyan-400 hover:underline font-mono"
+            >
+              Full Registry &rarr;
+            </button>
           </div>
-          <button
-            onClick={() => setActivePage('analytics')}
-            className="text-xs text-cyan-400 hover:underline font-mono"
-          >
-            Full Analytics &rarr;
-          </button>
-        </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs font-mono">
-            <thead className="bg-navy-950 text-slate-400 border-b border-navy-800">
-              <tr>
-                <th className="p-3">Event ID</th>
-                <th className="p-3">Timestamp</th>
-                <th className="p-3">Source</th>
-                <th className="p-3">Humans Detected</th>
-                <th className="p-3">Violations</th>
-                <th className="p-3">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-navy-800/60">
-              {stats?.recent_activity?.length > 0 ? (
-                stats.recent_activity.map((ev) => (
-                  <tr key={ev.id} className="hover:bg-navy-850/50 transition">
-                    <td className="p-3 text-cyan-400">EVT-{ev.id}</td>
-                    <td className="p-3 text-slate-300">{new Date(ev.timestamp).toLocaleString()}</td>
-                    <td className="p-3 uppercase text-slate-400">{ev.source_type}</td>
-                    <td className="p-3 font-bold text-white">{ev.person_count}</td>
-                    <td className="p-3">
-                      {ev.violation_count > 0 ? (
-                        <span className="text-rose-400 font-bold bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
-                          {ev.violation_count} Alert(s)
-                        </span>
-                      ) : (
-                        <span className="text-emerald-400">0 Safe</span>
-                      )}
-                    </td>
-                    <td className="p-3 text-slate-400">
-                      <span className="flex items-center space-x-1.5 text-emerald-400">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                        <span>Logged</span>
-                      </span>
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan="6" className="p-6 text-center text-slate-500">
-                    No detection events logged yet. Upload a video or start the live camera to begin monitoring.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {stats.active_risk_profiles.map((p) => (
+              <div key={p.id} className="p-3.5 rounded-lg bg-navy-950 border border-navy-800 flex items-center justify-between">
+                <div>
+                  <div className="font-bold text-white text-sm">Worker #{p.track_id}</div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">
+                    Compliance: <span className="text-emerald-400 font-bold">{p.compliance_score}%</span>
+                  </div>
+                  <div className="text-[10px] text-slate-500 font-mono mt-1">
+                    {p.violation_frames} violations | {p.fall_incidents} falls | {p.zone_intrusions} zone breaches
+                  </div>
+                </div>
+                <div className="text-right">
+                  <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
+                    p.risk_level === 'CRITICAL' ? 'bg-rose-500/20 text-rose-400 border border-rose-500/40' :
+                    p.risk_level === 'DANGER' ? 'bg-orange-500/20 text-orange-400 border border-orange-500/40' :
+                    p.risk_level === 'WARNING' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40' :
+                    'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
+                  }`}>
+                    {p.risk_level} RISK
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

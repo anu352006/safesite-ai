@@ -1,167 +1,233 @@
-# SafeSite AI — AI-Based Human Detection and Construction Site Monitoring System
+# SAFESITE AI — Advanced Construction Site Safety Monitoring System
 
-[![YOLOv11](https://img.shields.io/badge/Model-YOLOv11%20Nano-blue.svg)](https://github.com/ultralytics/ultralytics)
+[![YOLOv11](https://img.shields.io/badge/Model-YOLOv11%20Nano%20%2B%20Pose-blue.svg)](https://github.com/ultralytics/ultralytics)
+[![PPE Detection](https://img.shields.io/badge/PPE-YOLO11%20Helmet%20%26%20Vest-orange.svg)](https://github.com/ultralytics/ultralytics)
 [![Tracking](https://img.shields.io/badge/Tracker-ByteTrack-emerald.svg)](https://github.com/ultralytics/ultralytics)
 [![Backend](https://img.shields.io/badge/Backend-FastAPI-009688.svg)](https://fastapi.tiangolo.com)
 [![Frontend](https://img.shields.io/badge/Frontend-React%20%2B%20Vite%20%2B%20Tailwind-61DAFB.svg)](https://react.dev)
 [![Database](https://img.shields.io/badge/Database-SQLite-003B57.svg)](https://sqlite.org)
+[![Audit](https://img.shields.io/badge/Audit-100%25%20PASS-success.svg)](backend/tests/run_advanced_safety_audit.py)
 
-An enterprise-grade, industrial AI surveillance and safety monitoring system designed for modern construction sites. Powered by **Ultralytics YOLOv11** and **ByteTrack**, the system detects humans, assigns persistent tracking IDs across video frames, identifies unauthorized entry into configurable restricted polygon zones, logs telemetry into an SQLite database, and presents real-time analytics on a dark navy and charcoal monitoring dashboard.
+**SafeSite AI** is an enterprise-grade, multi-task AI industrial surveillance and safety monitoring system designed for modern construction sites and dangerous industrial environments. Powered by **Ultralytics YOLOv11**, **YOLO11-Pose**, and **ByteTrack**, the system delivers automated multi-threat safety monitoring:
+
+1. **Human Detection & Tracking**: Persistent tracking IDs across video frames and live CCTV cameras.
+2. **PPE Compliance Enforcement**: Real-time hard hat (safety helmet) and reflective safety vest detection with anatomical spatial worker association.
+3. **Worker Fall & Slip Detection**: Skeletal keypoint pose estimation, torso inclination angle analysis, and temporal confirmation that accurately distinguishes falls from bending and crouching.
+4. **Advanced Danger-Zone Monitoring**: Configurable polygon geo-fences with lifecycle intrusion telemetry (`ENTRY` &rarr; `INSIDE` &rarr; `EXIT`) and duplicate alert suppression.
+5. **Unified Alert Center & Resolution**: Multi-category incident feed with supervisor verification workflows (`OPEN` &rarr; `ACKNOWLEDGED` &rarr; `RESOLVED`).
+6. **Worker Safety Risk Profiles**: Dynamic compliance scoring and automated risk categorization (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`).
+7. **Comprehensive Reporting**: Multi-task analytics, peak-hour activity graphs, and downloadable CSV audit reports.
 
 ---
 
 ## 1. System Architecture
 
-```
-                    ┌───────────────────────────────────┐
-                    │    CCTV Footage / Webcam Feed     │
-                    └─────────────────┬─────────────────┘
-                                      │
-                                      ▼
-       ┌─────────────────────────────────────────────────────────────┐
-       │                YOLOv11 AI Detection Engine                 │
-       │  - Filters COCO Class 0 (Human/Person)                     │
-       │  - ByteTrack Multi-Object Tracking (Persistent IDs)        │
-       │  - Bounding Boxes, Confidence Scores, Footpoint Extraction │
-       └──────────────────────────────┬──────────────────────────────┘
-                                      │
-                                      ▼
-       ┌─────────────────────────────────────────────────────────────┐
-       │               Safety Geo-Fence Audit Engine                 │
-       │  - Configurable Polygon Boundaries (Ray-casting / PIP)     │
-       │  - Real-Time Intrusion Detection & Severity Classification  │
-       │  - Snapshot Evidence Capture & Telemetry Logging            │
-       └──────────────────────────────┬──────────────────────────────┘
-                                      │
-                   ┌──────────────────┴──────────────────┐
-                   ▼                                     ▼
-        ┌───────────────────────┐            ┌───────────────────────┐
-        │    SQLite Database    │            │   FastAPI Endpoints   │
-        │ - Videos & Telemetry  │            │ - Video Processing    │
-        │ - Tracked Workers     │            │ - Live Stream / MJPEG │
-        │ - Safety Alerts       │            │ - REST API & Reports  │
-        │ - Restricted Zones    │            │ - Static Storage      │
-        └───────────────────────┘            └───────────┬───────────┘
-                                                         │
-                                                         ▼
-                                             ┌───────────────────────┐
-                                             │ React + Vite Frontend │
-                                             │ - Live CCTV Viewport  │
-                                             │ - Zone Polygon Canvas │
-                                             │ - Telemetry Analytics │
-                                             │ - OSHA CSV Reports    │
-                                             └───────────────────────┘
+```text
+                                 ┌───────────────────────────────────┐
+                                 │    CCTV Footage / Webcam Feed     │
+                                 └─────────────────┬─────────────────┘
+                                                   │
+                                                   ▼
+                    ┌─────────────────────────────────────────────────────────────┐
+                    │               YOLOv11 Multi-Task AI Engine                  │
+                    │  - Human Detection & ByteTrack (Persistent IDs)             │
+                    │  - PPE Detection: Hard Hat, Safety Vest, Spatial Linkage    │
+                    │  - Pose Estimation: 17 Keypoints, Torso Angle & Fall Logic  │
+                    │  - Footpoint Position & Polygon Geo-Fence Intersection      │
+                    └──────────────────────────────┬──────────────────────────────┘
+                                                   │
+                                                   ▼
+                    ┌─────────────────────────────────────────────────────────────┐
+                    │                Unified Safety Alert Engine                  │
+                    │  - Categorization: PPE Violation, Fall Incident, Zone Entry │
+                    │  - Severity Grading: CRITICAL, DANGER, WARNING, INFO        │
+                    │  - Intelligent Cooldown Deduplication & Snapshot Evidence   │
+                    │  - Worker Safety Profile Risk Scoring & Dynamic Leveling    │
+                    └──────────────────────────────┬──────────────────────────────┘
+                                                   │
+                                ┌──────────────────┴──────────────────┐
+                                ▼                                     ▼
+                     ┌───────────────────────┐            ┌───────────────────────┐
+                     │    SQLite Database    │            │   FastAPI Endpoints   │
+                     │ - Video Records       │            │ - Video Transcoding   │
+                     │ - PPE Detections/Viols│            │ - PPE & Fall APIs     │
+                     │ - Fall Incidents      │            │ - Worker Profiles     │
+                     │ - Danger Zone Events  │            │ - Danger Zones CRUD   │
+                     │ - Safety Alerts       │            │ - Unified Alert Center│
+                     │ - Worker Profiles     │            │ - CSV Reports Export  │
+                     └───────────────────────┘            └───────────┬───────────┘
+                                                                      │
+                                                                      ▼
+                                                          ┌───────────────────────┐
+                                                          │ React + Vite Frontend │
+                                                          │ - Multi-Task Overview │
+                                                          │ - PPE Compliance View │
+                                                          │ - Fall Incident View  │
+                                                          │ - Danger Zone Canvas  │
+                                                          │ - Unified Alert Hub   │
+                                                          │ - Analytics & CSV Log │
+                                                          └───────────────────────┘
 ```
 
 ---
 
-## 2. Technology Stack
+## 2. Visual Annotation Color Palette
 
-- **AI Model**: YOLOv11 (`yolo11n.pt` from Ultralytics)
-- **Object Tracking**: ByteTrack (`bytetrack.yaml`)
-- **Deep Learning Framework**: PyTorch 2.x
+The system renders a standardized 5-color visual schema across live video streams and processed CCTV footage:
+
+| Color | BGR / Hex | Category | Description |
+| :--- | :--- | :--- | :--- |
+| **Emerald Green** | `(50, 205, 50)` / `#32CD32` | **Compliant** | Worker fully wearing helmet & vest, outside danger zones |
+| **Amber Yellow** | `(30, 200, 240)` / `#F59E0B` | **PPE Warning** | Missing helmet, missing safety vest, or low-visibility gear |
+| **Crimson Red** | `(30, 30, 235)` / `#DC2626` | **Zone Violation** | Unauthorized entry into high-risk danger zone |
+| **Vivid Purple** | `(220, 30, 180)` / `#C026D3` | **Fall Incident** | Potential or confirmed worker fall or ground-level immobility |
+| **Hazard Orange** | `(30, 140, 245)` / `#F97316` | **Hazard Zone** | Crane swing radius, machinery zone, excavation pit boundary |
+
+---
+
+## 3. Technology Stack
+
+- **Human Detection**: YOLOv11 (`models/yolo11n.pt`)
+- **PPE Classification**: YOLO11-PPE (`models/ppe_yolo11.pt`)
+- **Pose Estimation**: YOLO11-Pose (`models/yolo11n-pose.pt`)
+- **Object Tracker**: ByteTrack (`bytetrack.yaml`)
+- **Deep Learning**: PyTorch 2.x, Torchvision, Ultralytics
 - **Computer Vision**: OpenCV (`cv2`) + `imageio-ffmpeg` (Web-ready H.264 transcoding)
 - **Backend API**: FastAPI, Uvicorn, SQLAlchemy, Pydantic
 - **Frontend**: React 18, Vite 6, Tailwind CSS, Lucide React, Recharts
-- **Database**: SQLite (ACID compliant local relational storage)
-- **Environment**: Native Windows (No Docker required)
+- **Database**: SQLite with dynamic zero-loss schema migrations
+- **Operating System**: Native Windows (PowerShell / Command Prompt, no Docker required)
 
 ---
 
-## 3. Key Features
+## 4. Key Capabilities by Phase
 
-### 3.1 AI Detection & Tracking
-- **YOLOv11 Human Detection**: Filters specifically for human presence (`classes=[0]`).
-- **Persistent ID Tracking**: Uses ByteTrack to maintain unique worker identities across frames.
-- **Bounding Boxes & Badges**: Clean industrial corner brackets, confidence percentages, and footpoint indicators.
-- **Dynamic HUD**: Real-time HUD banner embedded in video showing live human counts, active violations, and timestamps.
+### Phase 1: Dedicated PPE Detection & Worker Association
+- Pretrained & custom-trainable YOLO11 PPE model (`models/ppe_yolo11.pt`).
+- Spatially links helmets to the upper 35% head region and safety vests to the 20%–75% torso region of tracked workers.
+- Classifications: `HELMET_DETECTED`, `HELMET_MISSING`, `VEST_DETECTED`, `VEST_MISSING`, `PPE_COMPLIANT`, `PPE_VIOLATION`, `PPE_UNCERTAIN`.
+- Standalone training pipeline in `training/` with dataset YAML, training, validation, and inference scripts.
 
-### 3.2 Safety Monitoring & Restricted Zones
-- **Configurable Polygon Geo-fences**: Define arbitrary polygon zones with custom danger/warning types and colors.
-- **Intrusion Detection**: Uses ray-casting point-in-polygon tests on each worker's ground footpoint `((x1+x2)/2, y2)`.
-- **Evidence Snapshots**: Automatically captures and stores high-resolution snapshot images when an intrusion is detected.
-- **Safety Alerts Feed**: Filterable alerts by severity, source, and acknowledgment status.
-- *Safety Compliance Note*: Detects human presence and zone intrusions; PPE compliance (helmets/vests) is not claimed without a dedicated PPE classifier.
+### Phase 2: Worker Fall Detection & Temporal Posture Analysis
+- YOLO11-Pose extracts 17 COCO skeletal keypoints.
+- Calculates torso vector and inclination angle relative to ground horizontal.
+- Temporal multi-frame persistence buffer confirms falls while eliminating false positives from normal bending, crouching, and sitting.
+- Identifies prolonged ground-level inactivity.
+- Includes mandatory safety disclaimer: *"AI-generated potential safety incident requiring human verification."*
 
-### 3.3 CCTV Video Ingestion & Processing
-- Upload CCTV footage (`.mp4`, `.avi`, `.mov`, `.mkv`).
-- Asynchronous background processing with real-time percentage progress bar.
-- Web-compatible H.264 MP4 encoding for instant HTML5 playback.
-- Download annotated videos with bounding boxes and tracking IDs.
+### Phase 3: Advanced Danger-Zone Monitoring
+- Supports Crane, Excavation, Heavy Machinery, and Restricted zones with configurable polygon coordinates and severity levels (`CRITICAL`, `HIGH`, `MEDIUM`, `LOW`).
+- Worker footpoint position tracking with full lifecycle event auditing: `ENTRY` &rarr; `INSIDE` &rarr; `EXIT`.
+- Cooldown-based duplicate alert suppression prevents alert fatigue during continuous presence.
 
-### 3.4 Live Monitoring
-- **Browser Camera Mode**: Captures webcam directly in browser and streams frames to backend for low-latency YOLOv11 tracking.
-- **Server CCTV Stream Mode**: Connects to host CCTV cameras / RTSP streams via OpenCV MJPEG.
+### Phase 4 & 5: Unified Alert Engine & Database Expansion
+- Ingests events across all categories into a unified `SafetyAlert` repository.
+- Manages incident lifecycle: `OPEN` &rarr; `ACKNOWLEDGED` &rarr; `RESOLVED`.
+- Dynamic worker risk profiles (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`) based on cumulative compliance history.
+- Tables: `video_records`, `detection_events`, `tracked_persons`, `safety_alerts`, `restricted_zones`, `ppe_detections`, `ppe_violations`, `fall_incidents`, `worker_safety_profiles`, `zone_events`.
 
-### 3.5 Real-Time Telemetry & Reports
-- Activity timeline charts (humans detected vs. violations).
-- Violations breakdown by zone.
-- Tracked workers registry (site presence duration, max confidence, violations).
-- Official CSV safety compliance audit log export.
+### Phase 6 & 7: Modern Industrial Dashboard & API Expansion
+- Dark navy & charcoal industrial monitoring UI.
+- Dedicated pages: Dashboard, Live CCTV, Video Upload, PPE Compliance Engine, Worker Fall Monitor, Danger Zones Editor, Unified Alert Center, Analytics & Trends, Reports & Export.
+- Instant photo inspector tool for drag-and-drop PPE verification.
+- Comprehensive REST API endpoints for all safety metrics.
+
+### Phase 8 & 9: Video Processing Pipeline & Compliance Reporting
+- Multi-task video processor with 5-color visual overlays and real-time top HUD banner.
+- Automatic H.264 MP4 transcoding for immediate browser playback and download.
+- Full CSV compliance audit export with executive summaries and categorized safety logs.
 
 ---
 
-## 4. Directory Structure
+## 5. Directory Structure
 
-```
+```text
 construction-monitoring/
 ├── backend/
 │   ├── app/
-│   │   ├── __init__.py
-│   │   ├── main.py              # FastAPI application & SPA fallback
-│   │   ├── config.py            # Global paths and constants
-│   │   ├── database.py          # SQLite engine & session
-│   │   ├── models.py            # SQLAlchemy tables
-│   │   ├── schemas.py           # Pydantic schemas
+│   │   ├── main.py                     # FastAPI application & router mounting
+│   │   ├── config.py                   # Paths, thresholds & model configurations
+│   │   ├── database.py                 # SQLite engine & schema migration logic
+│   │   ├── models.py                   # SQLAlchemy database entity tables
+│   │   ├── schemas.py                  # Pydantic schemas for request/response
 │   │   ├── ai/
-│   │   │   ├── detector.py      # YOLOv11 human detection & ByteTrack
-│   │   │   ├── safety_monitor.py# Polygon point-in-polygon zone checker
-│   │   │   ├── video_processor.py # CCTV video pipeline & H.264 encoding
-│   │   │   └── webcam_stream.py # Live stream & frame processing manager
+│   │   │   ├── detector.py             # Human detection & ByteTrack tracking
+│   │   │   ├── ppe_detector.py         # YOLO11 PPE detection engine
+│   │   │   ├── ppe_association.py      # Spatial containment & worker association
+│   │   │   ├── fall_detector.py        # Pose-based fall detection engine
+│   │   │   ├── pose_analyzer.py        # Skeletal vectors & torso angle analyzer
+│   │   │   ├── safety_monitor.py       # Danger zones & lifecycle tracking
+│   │   │   ├── alert_engine.py         # Unified alert engine & risk profiles
+│   │   │   ├── video_processor.py      # Multi-task video processing & H.264
+│   │   │   └── webcam_stream.py        # Live CCTV & browser stream manager
 │   │   └── api/
-│   │       ├── routes_detection.py # Image & frame detection endpoints
-│   │       ├── routes_videos.py    # Video upload & download endpoints
-│   │       ├── routes_webcam.py    # Live webcam stream endpoints
-│   │       ├── routes_stats.py     # Dashboard & analytics metrics
-│   │       ├── routes_alerts.py    # Safety alert endpoints
-│   │       ├── routes_zones.py     # Restricted zones CRUD
-│   │       └── routes_reports.py   # Summary & CSV export
+│   │       ├── routes_detection.py     # Image & stream frame detection
+│   │       ├── routes_videos.py        # CCTV video upload & download
+│   │       ├── routes_webcam.py        # Live camera streaming
+│   │       ├── routes_stats.py         # Dashboard metrics & analytics
+│   │       ├── routes_alerts.py        # Unified Alert Center endpoints
+│   │       ├── routes_zones.py         # Danger zones CRUD & event history
+│   │       ├── routes_ppe.py           # PPE monitoring & photo inspector
+│   │       ├── routes_falls.py         # Fall incident verification
+│   │       ├── routes_workers.py       # Worker safety profiles & history
+│   │       └── routes_reports.py       # Summary & CSV audit export
 │   ├── storage/
-│   │   ├── uploads/             # Raw CCTV video uploads
-│   │   ├── processed/           # Annotated H.264 videos
-│   │   ├── snapshots/           # Intrusion snapshot evidence
-│   │   └── data.db              # SQLite database
+│   │   ├── uploads/                    # Uploaded CCTV video footage
+│   │   ├── processed/                  # Processed H.264 videos
+│   │   ├── snapshots/                  # Incident evidence photos
+│   │   └── data.db                     # SQLite relational database
 │   ├── tests/
-│   │   ├── test_yolo_detection.py # Independent YOLOv11 test
-│   │   ├── test_api.py            # API endpoint integration test
-│   │   └── test_full_pipeline.py  # End-to-end pipeline test
-│   ├── requirements.txt         # Backend Python dependencies
-│   └── run.py                   # Backend entry point
+│   │   ├── sample_media/               # Real CCTV surveillance footage & images
+│   │   ├── test_outputs/               # Annotated outputs and audit reports
+│   │   ├── test_ppe_pipeline.py        # PPE unit & integration test
+│   │   ├── test_fall_pipeline.py       # Fall detection test
+│   │   ├── test_danger_zones.py        # Danger zones lifecycle test
+│   │   ├── test_alert_engine.py        # Alert Engine test
+│   │   └── run_advanced_safety_audit.py# Master Quality Audit (7 Suites)
+│   ├── requirements.txt                # Python backend dependencies
+│   └── run.py                          # Backend launch runner
 ├── frontend/
 │   ├── src/
-│   │   ├── components/          # Sidebar, Header, StatCard, ZoneCanvas
-│   │   ├── pages/               # Dashboard, Live, Upload, Analytics, Alerts, Zones, Reports
-│   │   ├── services/api.js      # Axios API client
+│   │   ├── components/                 # Sidebar, Header, StatCard, ZoneCanvas
+│   │   ├── pages/                      # 9 Industrial dashboard views
+│   │   │   ├── DashboardPage.jsx
+│   │   │   ├── LiveMonitoringPage.jsx
+│   │   │   ├── VideoUploadPage.jsx
+│   │   │   ├── PPEMonitoringPage.jsx
+│   │   │   ├── FallDetectionPage.jsx
+│   │   │   ├── RestrictedZonesPage.jsx
+│   │   │   ├── SafetyAlertsPage.jsx
+│   │   │   ├── AnalyticsPage.jsx
+│   │   │   └── ReportsPage.jsx
+│   │   ├── services/api.js             # Axios API service client
 │   │   ├── App.jsx
 │   │   └── main.jsx
-│   ├── dist/                    # Compiled production assets
+│   ├── dist/                           # Pre-compiled production build
 │   ├── package.json
 │   ├── vite.config.js
 │   └── tailwind.config.js
 ├── models/
-│   └── yolo11n.pt               # YOLOv11 nano model weights
-├── run_backend.bat              # Windows script to launch backend
-├── run_frontend.bat             # Windows script to launch frontend dev
-├── start_all.bat                # Windows 1-click launcher for both
+│   ├── yolo11n.pt                      # YOLOv11 human detection weights
+│   ├── yolo11n-pose.pt                 # YOLO11 pose estimation weights
+│   └── ppe_yolo11.pt                   # YOLO11 construction PPE weights
+├── training/
+│   ├── ppe_dataset.yaml                # Dataset split configuration
+│   ├── train_ppe.py                    # PPE training script
+│   ├── val_ppe.py                      # PPE validation & metrics script
+│   ├── infer_ppe.py                    # Standalone PPE inference script
+│   └── README.md                       # Training & data leakage guide
+├── start_all.bat                       # 1-Click launcher (Backend + Frontend)
+├── run_backend.bat                     # Windows script to launch backend
+├── run_frontend.bat                    # Windows script to launch frontend dev
 └── README.md
 ```
 
 ---
 
-## 5. Windows Installation & Execution Guide
+## 6. Windows Installation & Execution Guide
 
 ### Prerequisites
-1. **Python 3.10+** (Tested on Python 3.13)
+1. **Python 3.10+** (Fully tested and verified on Python 3.13)
 2. **Node.js 18+** and **npm**
 3. **PowerShell** or Command Prompt
 
@@ -171,12 +237,7 @@ Open PowerShell in the project directory:
 pip install -r backend/requirements.txt
 ```
 
-*(Optional verification: Run independent YOLOv11 test)*
-```powershell
-python backend/tests/test_yolo_detection.py
-```
-
-### Step 2: Install Frontend Dependencies
+### Step 2: Install Frontend Dependencies & Build
 ```powershell
 cd frontend
 npm install
@@ -186,63 +247,77 @@ cd ..
 
 ---
 
-## 6. How to Run the Application
+## 7. How to Run the System
 
 ### Option A: 1-Click Launch (Recommended)
-Double-click `start_all.bat` or run:
+Double-click `start_all.bat` or run in PowerShell:
 ```powershell
 .\start_all.bat
 ```
-This automatically launches:
-1. **Backend Server** on `http://localhost:8000`
-2. **Frontend Dashboard** on `http://localhost:5173`
-3. Opens the dashboard in your default browser.
+This automatically starts:
+- **FastAPI Backend Server**: `http://localhost:8000` (API documentation at `http://localhost:8000/docs`)
+- **React Monitoring Dashboard**: `http://localhost:5173`
+- Opens your default web browser to the dashboard.
 
-### Option B: Manual Terminal Execution
+### Option B: Manual Execution
 
-#### Terminal 1 (Backend):
+#### Terminal 1 (FastAPI Backend):
 ```powershell
 cd backend
 python run.py
 ```
-Backend runs on `http://localhost:8000` (API docs: `http://localhost:8000/docs`).
 
-#### Terminal 2 (Frontend Development Server):
+#### Terminal 2 (React Vite Frontend):
 ```powershell
 cd frontend
 npm run dev
 ```
-Frontend runs on `http://localhost:5173`.
 
-### Option C: Single Server Production Mode
-Because `frontend/dist` has been pre-compiled, you can run just the backend:
+### Option C: Single-Port Production Mode
+Because `frontend/dist` is pre-compiled, the FastAPI server can serve both the REST API and the complete React single-page dashboard on port 8000:
 ```powershell
 python backend/run.py
 ```
-Then navigate directly to `http://localhost:8000` in your browser. The FastAPI server serves both the REST API and the React single-page application!
+Open `http://localhost:8000` in any browser.
 
 ---
 
-## 7. Verification & Testing
+## 8. Master Quality Audit & Test Results
 
-Three standalone test suites are included to verify functionality:
+Run the complete 7-suite master audit covering every multi-task subsystem:
+```powershell
+python backend/tests/run_advanced_safety_audit.py
+```
 
-1. **Test YOLOv11 & ByteTrack Independently**:
-   ```powershell
-   python backend/tests/test_yolo_detection.py
-   ```
-2. **Test FastAPI Endpoints & SQLite Database**:
-   ```powershell
-   python backend/tests/test_api.py
-   ```
-3. **Test Full End-to-End Pipeline (Upload, Detection, Tracking, Alerts, CSV)**:
-   ```powershell
-   python backend/tests/test_full_pipeline.py
-   ```
+### Final Master Quality Audit Matrix:
+| Category / Module | Test Case | Asset Type | Status |
+| :--- | :--- | :--- | :---: |
+| **1. Human Detection** | Static Image Multi-Person Detection | Real World Media (`real_bus.jpg`) | **PASS** |
+| **1. Human Detection** | ByteTrack Multi-Frame Consistency | Real CCTV Footage (`real_worker_zone_trimmed.mp4`) | **PASS** |
+| **2. PPE Detection** | Raw Model PPE Inference | Real CCTV Footage Frame | **PASS** |
+| **2. PPE Detection** | Worker Spatial Association & Compliance | Real CCTV Footage Frame | **PASS** |
+| **3. Fall Detection** | Normal Bending False-Positive Rejection | Synthetic Skeletal Geometry | **PASS** |
+| **3. Fall Detection** | Horizontal Fall Posture Detection | Synthetic Skeletal Geometry | **PASS** |
+| **3. Fall Detection** | Real CCTV Upright Worker False-Alarm Check | Real CCTV Footage Frame | **PASS** |
+| **4. Danger Zones** | Zone Lifecycle (ENTRY &rarr; INSIDE &rarr; EXIT) | Simulated Polygon Dynamics | **PASS** |
+| **5. Alert Engine** | Alert Lifecycle (Ingest &rarr; Ack &rarr; Resolve) | Database Entity State | **PASS** |
+| **6. Video Pipeline** | Complete Multi-Task CCTV Pipeline & H.264 | Real CCTV Footage (75 frames) | **PASS** |
+| **7. API & Reporting** | System Health Check (`/api/health`) | FastAPI Service | **PASS** |
+| **7. API & Reporting** | Dashboard Multi-Task Stats (`/api/stats/dashboard`)| FastAPI Service | **PASS** |
+| **7. API & Reporting** | PPE Compliance Statistics (`/api/ppe/compliance-stats`)| FastAPI Service | **PASS** |
+| **7. API & Reporting** | Fall Incidents Statistics (`/api/falls/stats`) | FastAPI Service | **PASS** |
+| **7. API & Reporting** | Configured Danger Zones (`/api/zones`) | FastAPI Service | **PASS** |
+| **7. API & Reporting** | Unified Safety Alerts Feed (`/api/alerts`) | FastAPI Service | **PASS** |
+| **7. API & Reporting** | Worker Safety Risk Profiles (`/api/workers/profiles`) | FastAPI Service | **PASS** |
+| **7. API & Reporting** | Safety Audit Summary (`/api/reports/summary`) | FastAPI Service | **PASS** |
+| **7. API & Reporting** | CSV Audit Report Generation (`/api/reports/export/csv`)| FastAPI Service | **PASS** |
+
+**Summary: 19 / 19 Test Cases Passed (100.0% Pass Rate).**
 
 ---
 
-## 8. Safety & Compliance Disclosure
+## 9. Safety & Medical Verification Disclaimer
 
-> **Note on PPE Compliance:**
-> This system focuses on high-precision human detection, ByteTrack worker presence tracking, and restricted polygon zone intrusion enforcement using YOLOv11. It does **not** claim to detect hard hats or safety vests without training or integrating a dedicated secondary PPE classification model.
+SafeSite AI is an AI-powered visual computer vision surveillance assistant. It provides automated anomaly detection and alerts to assist safety supervisors. 
+- **PPE Detection**: Identifies visual features of hard hats and high-visibility vests. Does not replace physical safety gear certifications or mandatory on-site inspection.
+- **Fall Detection**: Identifies abnormal skeletal postures, slip trajectories, and ground immobility. It is **not** a certified medical diagnostic device and results are presented as potential safety incidents requiring human verification.

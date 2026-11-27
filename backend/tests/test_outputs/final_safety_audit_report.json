@@ -1,0 +1,142 @@
+{
+  "audit_timestamp": "2026-11-27 14:25:49 UTC",
+  "total_tests": 19,
+  "passed": 19,
+  "failed": 0,
+  "pass_rate_pct": 100.0,
+  "results": [
+    {
+      "suite": "1. Human Detection",
+      "test": "Static Image Multi-Person Detection",
+      "asset": "Real World Media (COCO Bus)",
+      "status": "PASS",
+      "notes": "Detected 4 people with high confidence"
+    },
+    {
+      "suite": "1. Human Detection",
+      "test": "ByteTrack Multi-Frame Consistency",
+      "asset": "Real CCTV Footage (worker zone)",
+      "status": "PASS",
+      "notes": "Maintained consistent tracking for IDs: [1]"
+    },
+    {
+      "suite": "2. PPE Detection",
+      "test": "Raw Model PPE Inference",
+      "asset": "Real CCTV Footage Frame",
+      "status": "PASS",
+      "notes": "Detected classes: ['helmet', 'vest', 'person']"
+    },
+    {
+      "suite": "2. PPE Detection",
+      "test": "Worker Spatial Association & Compliance",
+      "asset": "Real CCTV Footage Frame",
+      "status": "PASS",
+      "notes": "Worker overall=PPE_COMPLIANT, Helmet=HELMET_DETECTED, Vest=VEST_DETECTED"
+    },
+    {
+      "suite": "3. Fall Detection",
+      "test": "Normal Bending False-Positive Rejection",
+      "asset": "Synthetic Skeletal Geometry",
+      "status": "PASS",
+      "notes": "Correctly classified bending posture (Torso: 39.8 deg)"
+    },
+    {
+      "suite": "3. Fall Detection",
+      "test": "Horizontal Fall Posture Detection",
+      "asset": "Synthetic Skeletal Geometry",
+      "status": "PASS",
+      "notes": "Detected potential fall (Torso: 1.6 deg)"
+    },
+    {
+      "suite": "3. Fall Detection",
+      "test": "Real CCTV Upright Worker False-Alarm Check",
+      "asset": "Real CCTV Footage Frame",
+      "status": "PASS",
+      "notes": "0 false fall alerts generated for upright worker"
+    },
+    {
+      "suite": "4. Danger Zones",
+      "test": "Zone Lifecycle Tracking (ENTRY -> INSIDE -> EXIT)",
+      "asset": "Simulated Polygon Dynamics",
+      "status": "PASS",
+      "notes": "Full lifecycle verified with duplicate alert suppression"
+    },
+    {
+      "suite": "5. Alert Engine",
+      "test": "Alert Lifecycle (Ingest -> Ack -> Resolve)",
+      "asset": "Database Entity State",
+      "status": "PASS",
+      "notes": "Alert #19 successfully resolved by Lead Inspector"
+    },
+    {
+      "suite": "6. Video Pipeline",
+      "test": "Complete Multi-Task CCTV Pipeline & H.264 Transcoding",
+      "asset": "Real CCTV Footage (75 frames)",
+      "status": "PASS",
+      "notes": "Processed 75 frames -> processed_audit_cctv_1795769679.mp4 (759540 bytes)"
+    },
+    {
+      "suite": "7. API & Reporting",
+      "test": "System Health Check",
+      "asset": "FastAPI Service",
+      "status": "PASS",
+      "notes": "Endpoint /api/health returned HTTP 200 OK"
+    },
+    {
+      "suite": "7. API & Reporting",
+      "test": "Dashboard Multi-Task Stats",
+      "asset": "FastAPI Service",
+      "status": "PASS",
+      "notes": "Endpoint /api/stats/dashboard returned HTTP 200 OK"
+    },
+    {
+      "suite": "7. API & Reporting",
+      "test": "PPE Compliance Statistics",
+      "asset": "FastAPI Service",
+      "status": "PASS",
+      "notes": "Endpoint /api/ppe/compliance-stats returned HTTP 200 OK"
+    },
+    {
+      "suite": "7. API & Reporting",
+      "test": "Fall Incidents Statistics",
+      "asset": "FastAPI Service",
+      "status": "PASS",
+      "notes": "Endpoint /api/falls/stats returned HTTP 200 OK"
+    },
+    {
+      "suite": "7. API & Reporting",
+      "test": "Configured Danger Zones",
+      "asset": "FastAPI Service",
+      "status": "PASS",
+      "notes": "Endpoint /api/zones returned HTTP 200 OK"
+    },
+    {
+      "suite": "7. API & Reporting",
+      "test": "Unified Safety Alerts Feed",
+      "asset": "FastAPI Service",
+      "status": "PASS",
+      "notes": "Endpoint /api/alerts returned HTTP 200 OK"
+    },
+    {
+      "suite": "7. API & Reporting",
+      "test": "Worker Safety Risk Profiles",
+      "asset": "FastAPI Service",
+      "status": "PASS",
+      "notes": "Endpoint /api/workers/profiles returned HTTP 200 OK"
+    },
+    {
+      "suite": "7. API & Reporting",
+      "test": "Safety Audit Summary",
+      "asset": "FastAPI Service",
+      "status": "PASS",
+      "notes": "Endpoint /api/reports/summary returned HTTP 200 OK"
+    },
+    {
+      "suite": "7. API & Reporting",
+      "test": "CSV Audit Report Generation",
+      "asset": "FastAPI Service",
+      "status": "PASS",
+      "notes": "Endpoint /api/reports/export/csv returned HTTP 200 OK"
+    }
+  ]
+}

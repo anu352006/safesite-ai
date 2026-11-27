@@ -15,7 +15,7 @@ export const getAnalyticsData = async () => {
   return res.data;
 };
 
-// Restricted Zones
+// Restricted & Danger Zones
 export const getZones = async () => {
   const res = await api.get('/zones');
   return res.data;
@@ -36,12 +36,12 @@ export const deleteZone = async (id) => {
   return res.data;
 };
 
-export const seedDefaultZones = async () => {
-  const res = await api.post('/zones/seed');
+export const getZoneEvents = async (params = {}) => {
+  const res = await api.get('/zones/events', { params });
   return res.data;
 };
 
-// AI Detection
+// AI Human Detection
 export const detectImage = async (formData) => {
   const res = await api.post('/detection/image', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
@@ -96,9 +96,14 @@ export const getServerWebcamStatus = async () => {
   return res.data;
 };
 
-// Safety Alerts
+// Unified Safety Alerts
 export const getAlerts = async (params = {}) => {
   const res = await api.get('/alerts', { params });
+  return res.data;
+};
+
+export const getAlertsSummary = async () => {
+  const res = await api.get('/alerts/summary');
   return res.data;
 };
 
@@ -107,8 +112,58 @@ export const acknowledgeAlert = async (id) => {
   return res.data;
 };
 
+export const resolveAlert = async (id, data = { resolved_by: 'Safety Supervisor', notes: '' }) => {
+  const res = await api.post(`/alerts/${id}/resolve`, data);
+  return res.data;
+};
+
 export const deleteAlert = async (id) => {
   const res = await api.delete(`/alerts/${id}`);
+  return res.data;
+};
+
+// PPE Monitoring
+export const getPPEViolations = async (params = {}) => {
+  const res = await api.get('/ppe/violations', { params });
+  return res.data;
+};
+
+export const getPPEComplianceStats = async () => {
+  const res = await api.get('/ppe/compliance-stats');
+  return res.data;
+};
+
+export const detectPPEImage = async (formData) => {
+  const res = await api.post('/ppe/detect-image', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return res.data;
+};
+
+// Fall Detection
+export const getFallIncidents = async (params = {}) => {
+  const res = await api.get('/falls/incidents', { params });
+  return res.data;
+};
+
+export const resolveFallIncident = async (id, data = { resolved_by: 'Safety Officer', notes: '' }) => {
+  const res = await api.post(`/falls/${id}/resolve`, data);
+  return res.data;
+};
+
+export const getFallStats = async () => {
+  const res = await api.get('/falls/stats');
+  return res.data;
+};
+
+// Worker Safety Profiles
+export const getWorkerProfiles = async (params = {}) => {
+  const res = await api.get('/workers/profiles', { params });
+  return res.data;
+};
+
+export const getWorkerHistory = async (trackId) => {
+  const res = await api.get(`/workers/${trackId}/history`);
   return res.data;
 };
 

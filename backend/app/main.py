@@ -11,7 +11,7 @@ from app.config import (
     UPLOADS_DIR,
     STORAGE_DIR
 )
-from app.database import engine, Base, SessionLocal
+from app.database import engine, Base, SessionLocal, init_and_migrate_db
 from app.models import RestrictedZone
 from app.api import (
     routes_detection,
@@ -20,45 +20,17 @@ from app.api import (
     routes_stats,
     routes_alerts,
     routes_zones,
-    routes_reports
+    routes_reports,
+    routes_ppe,
+    routes_falls,
+    routes_workers
 )
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: create tables and seed default zones if empty
-    print("Initializing Database tables...")
-    Base.metadata.create_all(bind=engine)
-
-    # Seed default restricted zones if not present
-    db = SessionLocal()
-    try:
-        count = db.query(RestrictedZone).count()
-        if count == 0:
-            import json
-            default_zones = [
-                RestrictedZone(
-                    name="Excavation Zone Alpha",
-                    zone_type="danger",
-                    coordinates=json.dumps([[0.50, 0.40], [0.92, 0.40], [0.92, 0.90], [0.50, 0.90]]),
-                    color="#EF4444",
-                    is_active=True
-                ),
-                RestrictedZone(
-                    name="Crane Swing Perimeter",
-                    zone_type="warning",
-                    coordinates=json.dumps([[0.08, 0.55], [0.45, 0.55], [0.45, 0.92], [0.08, 0.92]]),
-                    color="#F59E0B",
-                    is_active=True
-                )
-            ]
-            for z in default_zones:
-                db.add(z)
-            db.commit()
-            print("Default restricted zones created.")
-    except Exception as e:
-        print(f"Error initializing zones: {e}")
-    finally:
-        db.close()
+    # Startup: safely initialize tables, migrations, and default zones
+    print("Initializing Database tables & applying migrations...")
+    init_and_migrate_db()
 
     yield
     # Shutdown
@@ -96,6 +68,9 @@ app.include_router(routes_stats.router)
 app.include_router(routes_alerts.router)
 app.include_router(routes_zones.router)
 app.include_router(routes_reports.router)
+app.include_router(routes_ppe.router)
+app.include_router(routes_falls.router)
+app.include_router(routes_workers.router)
 
 @app.get("/api/health")
 def health_check():

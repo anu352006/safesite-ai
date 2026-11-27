@@ -1,0 +1,20 @@
+# SafeSite AI - Construction PPE Dataset Configuration
+# Standard Ultralytics YOLOv11 Format
+
+path: ./data  # dataset root dir (relative to this config or absolute)
+train: images/train  # train images (relative to 'path')
+val: images/val      # val images (relative to 'path')
+test: images/test    # test images (optional, relative to 'path')
+
+# Classes
+names:
+  0: helmet
+  1: no-helmet
+  2: no-vest
+  3: person
+  4: vest
+
+# Dataset Split Metadata & Guidelines
+# - Train: 70% of collected site footage frames
+# - Val: 15% of frames (stratified across lighting & camera viewpoints)
+# - Test: 15% unseen camera angles / sites to prevent data leakage

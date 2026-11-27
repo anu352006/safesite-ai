@@ -1,4 +1,5 @@
 import cv2
+import numpy as np
 import os
 import subprocess
 import json
@@ -7,15 +8,51 @@ from pathlib import Path
 from typing import List, Dict, Any, Optional
 import imageio_ffmpeg
 
-from app.config import PROCESSED_DIR, SNAPSHOTS_DIR, DEFAULT_CONFIDENCE_THRESHOLD
+from app.config import (
+    PROCESSED_DIR,
+    SNAPSHOTS_DIR,
+    DEFAULT_CONFIDENCE_THRESHOLD,
+    PPE_CONFIDENCE_THRESHOLD,
+    FALL_CONFIDENCE_THRESHOLD
+)
 from app.ai.detector import YOLOv11Detector
+from app.ai.ppe_detector import PPEDetector
+from app.ai.fall_detector import FallDetector
 from app.ai.safety_monitor import SafetyMonitor
-from app.models import VideoRecord, DetectionEvent, TrackedPerson, SafetyAlert
+from app.ai.alert_engine import AlertEngine
+from app.models import (
+    VideoRecord,
+    DetectionEvent,
+    TrackedPerson,
+    PPEDetection,
+    PPEViolation,
+    FallIncident,
+    ZoneEvent,
+    WorkerSafetyProfile,
+    SafetyAlert
+)
 from app.database import SessionLocal
 
+
 class VideoProcessor:
-    def __init__(self, detector: Optional[YOLOv11Detector] = None):
+    """
+    Comprehensive multi-task video processing pipeline.
+    Combines YOLOv11 Human Detection & ByteTrack tracking,
+    YOLOv11 PPE Detection & Worker Association,
+    YOLO11 Pose Fall Detection, Advanced Danger Zones, and Unified Alert Dispatch.
+    """
+
+    def __init__(
+        self,
+        detector: Optional[YOLOv11Detector] = None,
+        ppe_detector: Optional[PPEDetector] = None,
+        fall_detector: Optional[FallDetector] = None,
+        alert_engine: Optional[AlertEngine] = None
+    ):
         self.detector = detector or YOLOv11Detector()
+        self.ppe_detector = ppe_detector or PPEDetector()
+        self.fall_detector = fall_detector or FallDetector()
+        self.alert_engine = alert_engine or AlertEngine()
 
     def process_video_file(
         self,
@@ -25,9 +62,12 @@ class VideoProcessor:
         conf_threshold: float = DEFAULT_CONFIDENCE_THRESHOLD
     ):
         """
-        Background task to process an uploaded video file.
-        Tracks people, identifies restricted zone violations, logs events,
-        saves alert snapshots, and produces an H.264 web-compatible video.
+        Processes video footage running the complete 5-layer AI safety pipeline:
+        1. Human Detection & ByteTrack tracking
+        2. Danger Zone Intrusion & Lifecycle tracking
+        3. PPE Detection & Spatial Association
+        4. Pose Estimation & Fall Detection
+        5. Unified Alert Engine & Database Record Ingestion
         """
         db = SessionLocal()
         record = db.query(VideoRecord).filter(VideoRecord.id == video_id).first()
@@ -38,6 +78,7 @@ class VideoProcessor:
         cap = None
         writer = None
         temp_output_path = None
+
         try:
             record.status = "processing"
             record.progress = 0
@@ -53,7 +94,9 @@ class VideoProcessor:
             height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
 
             if total_frames <= 0 or width <= 0 or height <= 0:
-                raise RuntimeError(f"Invalid video file: corrupted stream or 0 frames detected ({total_frames} frames, {width}x{height})")
+                raise RuntimeError(
+                    f"Invalid video file: corrupted stream or 0 frames detected ({total_frames} frames, {width}x{height})"
+                )
 
             duration = total_frames / fps if fps > 0 else 0.0
 
@@ -64,10 +107,10 @@ class VideoProcessor:
             record.duration = round(duration, 2)
             db.commit()
 
-            # Prepare safety monitor
+            # Initialize danger zones monitor
             safety_monitor = SafetyMonitor(zones=zones_data or [])
 
-            # Temporary raw output path
+            # Temporary output path
             temp_output_path = str(PROCESSED_DIR / f"temp_{video_id}.mp4")
             final_output_path = str(PROCESSED_DIR / f"processed_{video_id}.mp4")
 
@@ -75,10 +118,11 @@ class VideoProcessor:
             writer = cv2.VideoWriter(temp_output_path, fourcc, fps, (width, height))
 
             frame_idx = 0
-            unique_tracks = {}  # track_id -> {first_seen, last_seen, max_conf, violations}
+            unique_tracks = {}
             total_violations = 0
+            total_ppe_violations_count = 0
+            total_falls_count = 0
             peak_people = 0
-            active_alert_ids = set()  # To prevent flooding alert records for same person continuous violation
 
             while True:
                 ret, frame = cap.read()
@@ -88,76 +132,143 @@ class VideoProcessor:
                 frame_idx += 1
                 current_time = datetime.utcnow()
 
-                # Process frame with YOLOv11 tracker
-                annotated_frame, frame_data = self.detector.track_frame(
-                    frame=frame,
-                    safety_monitor=safety_monitor,
-                    conf_threshold=conf_threshold,
-                    persist=True
+                # --- STEP 1: Human Tracking with ByteTrack ---
+                # Draw zone overlays as background
+                annotated_frame = safety_monitor.draw_zones(frame)
+
+                # Track humans
+                track_results = self.detector.model.track(
+                    source=frame,
+                    conf=conf_threshold,
+                    persist=True,
+                    tracker="bytetrack.yaml",
+                    classes=[0],
+                    verbose=False
+                )
+
+                tracked_workers = []
+                if track_results and len(track_results) > 0 and track_results[0].boxes is not None:
+                    boxes = track_results[0].boxes
+                    for box in boxes:
+                        xyxy = box.xyxy[0].cpu().numpy()
+                        bx1, by1, bx2, by2 = float(xyxy[0]), float(xyxy[1]), float(xyxy[2]), float(xyxy[3])
+                        bconf = float(box.conf[0].cpu().numpy())
+                        btid = int(box.id[0].cpu().numpy()) if box.id is not None else None
+
+                        tracked_workers.append({
+                            "x1": bx1,
+                            "y1": by1,
+                            "x2": bx2,
+                            "y2": by2,
+                            "foot_x": (bx1 + bx2) / 2.0,
+                            "foot_y": by2,
+                            "confidence": round(bconf * 100, 1),
+                            "track_id": btid
+                        })
+
+                # --- STEP 2: Danger Zone Lifecycle Events ---
+                zone_events = safety_monitor.update_worker_zones(
+                    tracked_workers=tracked_workers,
+                    frame_w=width,
+                    frame_h=height
+                )
+
+                if zone_events:
+                    self.alert_engine.ingest_zone_events(
+                        db=db,
+                        zone_events=zone_events,
+                        source_id=video_id,
+                        source_type="video"
+                    )
+
+                # --- STEP 3: PPE Detection & Spatial Association ---
+                annotated_frame, ppe_summary = self.ppe_detector.process_frame(
+                    frame=annotated_frame,
+                    tracked_workers=tracked_workers
+                )
+
+                # Record PPE violations and alerts
+                if ppe_summary.get("ppe_alerts"):
+                    self.alert_engine.ingest_ppe_violations(
+                        db=db,
+                        ppe_summary=ppe_summary,
+                        source_id=video_id,
+                        source_type="video"
+                    )
+                    total_ppe_violations_count += len(ppe_summary["ppe_alerts"])
+
+                # Log PPEDetection records every 10 frames
+                if frame_idx % 10 == 0:
+                    for pw in ppe_summary.get("workers", []):
+                        db.add(PPEDetection(
+                            source_id=video_id,
+                            source_type="video",
+                            frame_number=frame_idx,
+                            track_id=pw.get("track_id"),
+                            helmet_status=pw.get("helmet_status"),
+                            helmet_confidence=pw.get("helmet_conf", 0.0),
+                            vest_status=pw.get("vest_status"),
+                            vest_confidence=pw.get("vest_conf", 0.0),
+                            overall_status=pw.get("overall_status"),
+                            timestamp=current_time
+                        ))
+
+                # --- STEP 4: Pose Estimation & Fall Detection ---
+                # Run pose analyzer on frame
+                annotated_frame, fall_summary = self.fall_detector.process_frame(
+                    frame=annotated_frame,
+                    tracked_workers=tracked_workers
+                )
+
+                if fall_summary.get("fall_alerts"):
+                    self.alert_engine.ingest_fall_incidents(
+                        db=db,
+                        fall_summary=fall_summary,
+                        source_id=video_id,
+                        source_type="video"
+                    )
+                    total_falls_count += len(fall_summary["fall_alerts"])
+
+                # --- STEP 5: Draw 5-Color Unified HUD Banner ---
+                person_count = len(tracked_workers)
+                if person_count > peak_people:
+                    peak_people = person_count
+
+                frame_zone_violations = sum(1 for e in zone_events if e["event_type"] in ["ENTRY", "INSIDE"])
+                total_violations += frame_zone_violations
+
+                # Draw top industrial multi-task HUD
+                annotated_frame = self._draw_multitask_hud(
+                    frame=annotated_frame,
+                    worker_count=person_count,
+                    compliant_count=ppe_summary.get("compliant_count", 0),
+                    zone_viols=frame_zone_violations,
+                    ppe_viols=ppe_summary.get("violation_count", 0),
+                    fall_events=fall_summary.get("fall_incidents_count", 0)
                 )
 
                 writer.write(annotated_frame)
 
-                person_count = frame_data["person_count"]
-                violations = frame_data["violations"]
-                if person_count > peak_people:
-                    peak_people = person_count
-
+                # Track unique worker profiles
                 current_track_ids = []
-                for det in frame_data["detections"]:
-                    tid = det["track_id"]
-                    conf = det["confidence"]
-                    is_viol = det["in_restricted_zone"]
-                    zone_name = det.get("zone_name")
-
+                for w in tracked_workers:
+                    tid = w["track_id"]
                     if tid is not None:
                         current_track_ids.append(tid)
                         if tid not in unique_tracks:
                             unique_tracks[tid] = {
                                 "first_seen": current_time,
                                 "last_seen": current_time,
-                                "max_conf": conf,
+                                "max_conf": w["confidence"],
                                 "violations": 0
                             }
                         else:
                             unique_tracks[tid]["last_seen"] = current_time
-                            if conf > unique_tracks[tid]["max_conf"]:
-                                unique_tracks[tid]["max_conf"] = conf
+                            if w["confidence"] > unique_tracks[tid]["max_conf"]:
+                                unique_tracks[tid]["max_conf"] = w["confidence"]
 
-                        if is_viol:
-                            unique_tracks[tid]["violations"] += 1
-
-                    # Trigger alert record if newly entered violation
-                    alert_key = f"{tid}_{zone_name}" if tid is not None else f"anon_{frame_idx}"
-                    if is_viol:
-                        total_violations += 1
-                        if alert_key not in active_alert_ids:
-                            active_alert_ids.add(alert_key)
-                            # Save snapshot
-                            snap_filename = f"alert_{video_id}_{tid or 'anon'}_f{frame_idx}.jpg"
-                            snap_path = SNAPSHOTS_DIR / snap_filename
-                            cv2.imwrite(str(snap_path), annotated_frame)
-
-                            alert_record = SafetyAlert(
-                                source_id=video_id,
-                                source_type="video",
-                                timestamp=current_time,
-                                alert_type="RESTRICTED_ZONE_INTRUSION",
-                                zone_name=zone_name or "Restricted Area",
-                                track_id=tid,
-                                confidence=conf,
-                                severity="CRITICAL",
-                                snapshot_path=f"/snapshots/{snap_filename}",
-                                description=f"Human #{tid or 'Unknown'} detected inside restricted zone '{zone_name}' (Frame {frame_idx})"
-                            )
-                            db.add(alert_record)
-                    else:
-                        # Clear active alert state when exited zone
-                        if alert_key in active_alert_ids:
-                            active_alert_ids.remove(alert_key)
-
-                # Log detection event every 10 frames or if violation occurs
-                if frame_idx % 10 == 0 or violations > 0:
+                # Log periodic DetectionEvent
+                if frame_idx % 10 == 0 or frame_zone_violations > 0:
                     det_event = DetectionEvent(
                         source_type="video",
                         source_id=video_id,
@@ -165,12 +276,12 @@ class VideoProcessor:
                         frame_number=frame_idx,
                         person_count=person_count,
                         active_track_ids=json.dumps(current_track_ids),
-                        violation_count=violations
+                        violation_count=frame_zone_violations + ppe_summary.get("violation_count", 0)
                     )
                     db.add(det_event)
 
-                # Update progress every 20 frames
-                if frame_idx % 20 == 0 or frame_idx == total_frames:
+                # Update progress
+                if frame_idx % 15 == 0 or frame_idx == total_frames:
                     pct = int((frame_idx / max(1, total_frames)) * 95)
                     record.progress = pct
                     record.processed_frames = frame_idx
@@ -179,10 +290,9 @@ class VideoProcessor:
             cap.release()
             writer.release()
 
-            # Transcode temporary MP4 to H.264 using bundled ffmpeg for full web browser playback
+            # Transcode temporary MP4 to standard H.264 for instant HTML5 web playback
             self._convert_to_web_h264(temp_output_path, final_output_path)
-            
-            # Remove temp video file
+
             if os.path.exists(temp_output_path):
                 try:
                     os.remove(temp_output_path)
@@ -237,10 +347,74 @@ class VideoProcessor:
                     pass
             db.close()
 
+    def _draw_multitask_hud(
+        self,
+        frame: np.ndarray,
+        worker_count: int,
+        compliant_count: int,
+        zone_viols: int,
+        ppe_viols: int,
+        fall_events: int
+    ) -> np.ndarray:
+        """
+        Draws sleek industrial 5-color HUD banner across top of video frame.
+        """
+        h, w = frame.shape[:2]
+        hud_h = 38
+        overlay = frame.copy()
+        cv2.rectangle(overlay, (0, 0), (w, hud_h), (10, 14, 22), -1)
+        cv2.addWeighted(overlay, 0.80, frame, 0.20, 0, frame)
+        cv2.line(frame, (0, hud_h), (w, hud_h), (50, 65, 85), 1)
+
+        font = cv2.FONT_HERSHEY_SIMPLEX
+
+        # Brand Title
+        cv2.putText(frame, "SAFESITE AI CCTV", (12, 25), font, 0.52, (220, 230, 245), 1, cv2.LINE_AA)
+
+        # 1. Workers Count (Cyan)
+        w_str = f"WORKERS: {worker_count}"
+        cv2.rectangle(frame, (185, 6), (295, 32), (20, 30, 40), -1)
+        cv2.rectangle(frame, (185, 6), (295, 32), (0, 215, 255), 1)
+        cv2.putText(frame, w_str, (193, 24), font, 0.44, (0, 215, 255), 1, cv2.LINE_AA)
+
+        # 2. Compliant Count (Emerald Green)
+        c_str = f"PPE OK: {compliant_count}"
+        cv2.rectangle(frame, (305, 6), (410, 32), (18, 35, 22), -1)
+        cv2.rectangle(frame, (305, 6), (410, 32), (50, 205, 50), 1)
+        cv2.putText(frame, c_str, (313, 24), font, 0.44, (50, 205, 50), 1, cv2.LINE_AA)
+
+        # 3. PPE Violations (Amber Yellow)
+        p_bg = (30, 40, 20) if ppe_viols > 0 else (20, 25, 30)
+        p_col = (30, 215, 255) if ppe_viols > 0 else (120, 130, 140)
+        p_str = f"PPE NO: {ppe_viols}"
+        cv2.rectangle(frame, (420, 6), (525, 32), p_bg, -1)
+        cv2.rectangle(frame, (420, 6), (525, 32), p_col, 1)
+        cv2.putText(frame, p_str, (428, 24), font, 0.44, p_col, 1, cv2.LINE_AA)
+
+        # 4. Danger Zone Breaches (Orange-Red)
+        z_bg = (20, 20, 60) if zone_viols > 0 else (20, 25, 30)
+        z_col = (30, 30, 240) if zone_viols > 0 else (120, 130, 140)
+        z_str = f"ZONE: {zone_viols}"
+        cv2.rectangle(frame, (535, 6), (630, 32), z_bg, -1)
+        cv2.rectangle(frame, (535, 6), (630, 32), z_col, 1)
+        cv2.putText(frame, z_str, (543, 24), font, 0.44, z_col, 1, cv2.LINE_AA)
+
+        # 5. Fall Incidents (Vivid Purple)
+        if fall_events > 0:
+            f_str = f"! FALL: {fall_events} !"
+            cv2.rectangle(frame, (640, 6), (750, 32), (60, 15, 55), -1)
+            cv2.rectangle(frame, (640, 6), (750, 32), (220, 30, 180), 1)
+            cv2.putText(frame, f_str, (648, 24), font, 0.44, (220, 30, 180), 1, cv2.LINE_AA)
+
+        # Timestamp
+        time_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        (tw, _), _ = cv2.getTextSize(time_str, font, 0.42, 1)
+        cv2.putText(frame, time_str, (w - tw - 12, 24), font, 0.42, (135, 150, 165), 1, cv2.LINE_AA)
+
+        return frame
+
     def _convert_to_web_h264(self, src_path: str, dst_path: str):
-        """
-        Converts video to standard H.264 (yuv420p) mp4 so that HTML5 video players can play it.
-        """
+        """Converts video to standard H.264 mp4 via ffmpeg."""
         try:
             ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
             cmd = [
@@ -255,7 +429,7 @@ class VideoProcessor:
             ]
             subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)
         except Exception as e:
-            print(f"FFmpeg conversion failed, falling back to original: {e}")
+            print(f"FFmpeg conversion failed, falling back to copy: {e}")
             if os.path.exists(src_path):
                 import shutil
                 shutil.copy2(src_path, dst_path)
