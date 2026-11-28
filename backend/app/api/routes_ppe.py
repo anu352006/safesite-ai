@@ -1,6 +1,7 @@
 import os
 import cv2
 import uuid
+from pathlib import Path
 from typing import List, Optional
 from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
