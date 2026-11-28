@@ -152,12 +152,20 @@ Open two separate terminal windows:
 
 ## 7. APPLICATION URLS
 
+### Production Cloud URLs
+| Service | Live Production URL | Platform | Description |
+| :--- | :--- | :--- | :--- |
+| **Frontend Dashboard** | [`https://safesite-ai-psi.vercel.app`](https://safesite-ai-psi.vercel.app) | Vercel Edge CDN | React 18 mission-control interface (9 pages) |
+| **Backend REST API** | [`https://safesite-ai-backend-production.up.railway.app`](https://safesite-ai-backend-production.up.railway.app) | Railway Container | FastAPI + YOLOv11 deep learning engine |
+| **Interactive API Docs** | [`https://safesite-ai-backend-production.up.railway.app/docs`](https://safesite-ai-backend-production.up.railway.app/docs) | Swagger UI | Live API testing & OpenAPI schema reference |
+| **Alternative API Docs** | [`https://safesite-ai-backend-production.up.railway.app/redoc`](https://safesite-ai-backend-production.up.railway.app/redoc) | ReDoc | Structured API documentation |
+
+### Local Development URLs
 | Service | Local URL | Description |
 | :--- | :--- | :--- |
-| **Frontend Dashboard** | `http://localhost:5173` | React 18 mission-control interface (9 pages) |
-| **Backend REST API** | `http://localhost:8000` | FastAPI asynchronous application server |
-| **Interactive API Docs** | `http://localhost:8000/docs` | Swagger UI documentation with live testing |
-| **Alternative API Docs** | `http://localhost:8000/redoc` | ReDoc structured OpenAPI reference |
+| **Frontend Dashboard** | `http://localhost:5173` | Local Vite development server |
+| **Backend REST API** | `http://localhost:8000` | Local Uvicorn application server |
+| **Interactive API Docs** | `http://localhost:8000/docs` | Local Swagger UI documentation |
 
 ---
 
